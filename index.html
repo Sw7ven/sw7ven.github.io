@@ -1,491 +1,2207 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
-  <!-- GİZLİ SOSYAL MEDYA META ETIKETLERI -->
-  <title>Özel Sürpriz</title>
-  <meta name="description" content="Senin için küçük bir sürpriz hazırlanıyor...">
-  
-  <!-- Open Graph / Instagram / WhatsApp / Discord -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Özel Sürpriz">
-  <meta property="og:description" content="Senin için küçük bir sürpriz hazırlanıyor...">
-  
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Özel Sürpriz">
-  <meta name="twitter:description" content="Senin için küçük bir sürpriz hazırlanıyor...">
-
-  <!-- Three.js Library & Confetti -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TermoLab STUDIO — 11. Sınıf Termokimya ve Entalpi Laboratuvarı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Courier New"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
   <style>
+    /* =========================================================================
+       SWISS SCIENTIFIC INSTRUMENT / BRAUN STUDIO DESIGN TOKENS
+       ========================================================================= */
     :root {
-      --accent: #ff477e;
-      --gold: #ffb703;
-      --bg: #070913;
+      --bg-paper: #f5f4f0;
+      --bg-surface: #ffffff;
+      --bg-inset: #eae8e1;
+      --bg-hover: #efede7;
+      --border-grid: #d8d5cd;
+      --border-strong: #b8b4a9;
+      --ink-primary: #141619;
+      --ink-secondary: #5c626e;
+      --ink-muted: #868c98;
+      --endo: #0055ff;
+      --endo-soft: rgba(0, 85, 255, 0.1);
+      --exo: #ff3d00;
+      --exo-soft: rgba(255, 61, 0, 0.1);
+      --ok: #0d9488;
+      --ok-soft: rgba(13, 148, 136, 0.12);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.1);
+      --beaker-wall: #475569;
+      --beaker-bg: rgba(255, 255, 255, 0.65);
+      --chart-grid: rgba(20, 22, 25, 0.08);
+      --chart-axis: #475569;
+      --chart-text: #141619;
+    }
+
+    /* Gece / Akıllı Tahta Projektör Modu */
+    body.dark-console {
+      --bg-paper: #111317;
+      --bg-surface: #181b21;
+      --bg-inset: #22262f;
+      --bg-hover: #282d37;
+      --border-grid: #2d323e;
+      --border-strong: #434a59;
+      --ink-primary: #f3f4f6;
+      --ink-secondary: #9ca3af;
+      --ink-muted: #6b7280;
+      --endo: #3b82f6;
+      --endo-soft: rgba(59, 130, 246, 0.16);
+      --exo: #ff5722;
+      --exo-soft: rgba(255, 87, 34, 0.16);
+      --ok: #14b8a6;
+      --ok-soft: rgba(20, 184, 166, 0.16);
+      --err: #f87171;
+      --err-soft: rgba(248, 113, 113, 0.16);
+      --beaker-wall: #94a3b8;
+      --beaker-bg: rgba(17, 19, 23, 0.75);
+      --chart-grid: rgba(255, 255, 255, 0.07);
+      --chart-axis: #94a3b8;
+      --chart-text: #f3f4f6;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body, html {
+    html, body {
       width: 100%;
       height: 100%;
+      margin: 0;
+      padding: 0;
       overflow: hidden;
-      background-color: var(--bg);
-      color: #fff;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    #webgl-container {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
+    /* Tam Ekran Mimari Grid (100vw x 100vh) */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      grid-template-rows: 58px 1fr;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
     }
 
-    .ui-layer {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      height: 100%;
+    .sidebar-area {
+      grid-row: 1 / 3;
+      grid-column: 1 / 2;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-grid);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 40px 20px;
-      pointer-events: none;
-    }
-
-    .interactive {
-      pointer-events: auto;
-    }
-
-    header {
-      text-align: center;
-      background: rgba(13, 15, 23, 0.55);
-      backdrop-filter: blur(12px);
-      padding: 20px 32px;
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-      transition: all 0.5s ease;
-    }
-
-    h1 {
-      font-size: 2.1rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #ff477e 0%, #ffbe0b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: -0.5px;
-      margin-bottom: 6px;
-    }
-
-    p.sub {
-      color: #94a3b8;
-      font-size: 0.95rem;
-    }
-
-    .countdown-bar {
-      display: flex;
-      gap: 16px;
-      margin-top: 14px;
-      justify-content: center;
-    }
-
-    .time-box {
-      background: rgba(255, 255, 255, 0.05);
-      padding: 8px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      min-width: 65px;
-    }
-
-    .time-box .num {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--gold);
-      display: block;
-    }
-
-    .time-box .lbl {
-      font-size: 0.65rem;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    footer {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .btn-blow {
-      background: linear-gradient(135deg, #ff477e, #ffaa00);
-      border: none;
-      color: white;
-      padding: 16px 36px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 10px 30px rgba(255, 71, 126, 0.4);
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .btn-blow:hover {
-      transform: scale(1.05) translateY(-3px);
-      box-shadow: 0 15px 40px rgba(255, 71, 126, 0.6);
-    }
-
-    .btn-blow:disabled {
-      background: rgba(255, 255, 255, 0.1);
-      color: #64748b;
-      box-shadow: none;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .letter-card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.9);
-      opacity: 0;
-      pointer-events: none;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 183, 3, 0.3);
-      padding: 36px 30px;
-      border-radius: 24px;
-      max-width: 520px;
-      width: 90%;
-      max-height: 80vh;
       overflow-y: auto;
-      text-align: center;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-      transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-      z-index: 20;
     }
 
-    .letter-card.active {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translate(-50%, -50%) scale(1);
+    .topbar-area {
+      grid-row: 1 / 2;
+      grid-column: 2 / 3;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 14px;
     }
 
-    .letter-card h2 {
-      color: var(--gold);
-      font-size: 1.8rem;
-      margin-bottom: 16px;
+    .workspace-area {
+      grid-row: 2 / 3;
+      grid-column: 2 / 3;
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 1.1fr;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
     }
 
-    .letter-card p {
-      color: #cbd5e1;
-      line-height: 1.8;
-      font-size: 1.05rem;
-      word-break: break-word;
+    .work-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 20px;
+      border-right: 1px solid var(--border-grid);
     }
+
+    .work-col:last-child {
+      border-right: none;
+    }
+
+    /* Mobil & Küçük Tablet Uyumluluğu (< 960px) */
+    @media (max-width: 960px) {
+      html, body {
+        overflow-y: auto;
+        height: auto;
+      }
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .sidebar-area {
+        border-right: none;
+        border-bottom: 1px solid var(--border-grid);
+      }
+      .topbar-area {
+        height: auto;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+      .workspace-area {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      .work-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border-grid);
+        overflow: visible;
+      }
+    }
+
+    /* Seçenek Kartları (Braun Tactile Keys) */
+    .tactile-opt {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-grid);
+      border-radius: 10px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .tactile-opt:hover:not(:disabled) {
+      border-color: var(--ink-primary);
+      background-color: var(--bg-hover);
+      transform: translateX(3px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .tactile-opt.selected {
+      border: 2px solid var(--endo);
+      background-color: var(--endo-soft);
+    }
+
+    .tactile-opt:disabled:not(.selected) {
+      opacity: 0.44;
+      cursor: default;
+    }
+
+    /* Sol Menü Modül Butonları */
+    .nav-item {
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--bg-inset);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    /* Hassas Termometre Gövdesi */
+    .thermo-column {
+      position: relative;
+      width: 22px;
+      height: 185px;
+      background-color: var(--bg-inset);
+      border: 2px solid var(--border-strong);
+      border-bottom: none;
+      border-radius: 999px 999px 0 0;
+      padding: 3px;
+      display: flex;
+      align-items: flex-end;
+      z-index: 2;
+    }
+
+    .thermo-fill {
+      width: 100%;
+      height: 28.75%;
+      background-color: var(--ok);
+      border-radius: 999px 999px 0 0;
+      transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+
+    .thermo-bulb {
+      width: 36px;
+      height: 36px;
+      margin-top: -4px;
+      border-radius: 50%;
+      background-color: var(--ok);
+      border: 2px solid var(--border-strong);
+      transition: background-color 0.4s ease;
+      z-index: 3;
+    }
+
+    /* Laboratuvar Beheri */
+    .lab-beaker {
+      position: relative;
+      width: 180px;
+      height: 215px;
+      border: 3px solid var(--beaker-wall);
+      border-top: none;
+      border-radius: 0 0 24px 24px;
+      background: var(--beaker-bg);
+      overflow: hidden;
+      box-shadow: inset 0 -12px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .lab-beaker-lip {
+      width: 194px;
+      height: 8px;
+      margin: 0 auto -2px auto;
+      border: 2.5px solid var(--beaker-wall);
+      border-radius: 999px;
+      background: var(--bg-surface);
+      position: relative;
+      z-index: 4;
+    }
+
+    .liquid-mass {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 44%;
+      background-color: rgba(0, 85, 255, 0.24);
+      transition: height 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.6s ease;
+    }
+
+    .liquid-mass::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .liquid-mass.agitate {
+      animation: liquidWave 0.75s ease-in-out;
+    }
+
+    @keyframes liquidWave {
+      0%, 100% { transform: skewY(0deg); }
+      25% { transform: skewY(-4deg); }
+      60% { transform: skewY(3deg); }
+    }
+
+    /* Fiziksel / Biyolojik Olay Haznesi */
+    .phys-chamber {
+      position: relative;
+      width: 192px;
+      height: 215px;
+      border-radius: 24px;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    /* Parçacıklar */
+    .fx-rise {
+      position: absolute;
+      bottom: 10%;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: particleRise 1.45s infinite ease-in;
+    }
+
+    .fx-sink {
+      position: absolute;
+      top: 10%;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: particleSink 1.65s infinite ease-in-out;
+    }
+
+    @keyframes particleRise {
+      0% { transform: translateY(0) scale(0.75); opacity: 0.95; }
+      100% { transform: translateY(-170px) scale(1.2); opacity: 0; }
+    }
+
+    @keyframes particleSink {
+      0% { transform: translateY(0) scale(0.95); opacity: 0.9; }
+      100% { transform: translateY(160px) scale(0.6); opacity: 0; }
+    }
+
+    /* İnce Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
   </style>
 </head>
-<body>
+<body class="font-sans antialiased">
 
-  <!-- 3D Canvas -->
-  <div id="webgl-container"></div>
+  <div class="app-shell">
 
-  <!-- Arayüz -->
-  <div class="ui-layer">
-    <header class="interactive">
-      <h1 id="main-title">Senin İçin Küçük Bir Sürpriz...</h1>
-      <p class="sub" id="sub-title">Büyük an için geri sayım devam ediyor!</p>
+    <!-- =====================================================================
+         1. SOL KOMUT KONSOLU (SIDEBAR — 250px)
+         ===================================================================== -->
+    <aside class="sidebar-area select-none">
+      <!-- Marka Başlığı -->
+      <div class="px-4 py-3.5 border-b border-[var(--border-grid)] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-[#141619] text-white flex items-center justify-center font-mono font-extrabold text-sm tracking-tighter shrink-0">
+            ΔH
+          </div>
+          <div>
+            <div class="text-sm font-extrabold tracking-tight leading-none">
+              TermoLab <span class="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--bg-inset)] text-[var(--ink-secondary)] ml-0.5">STUDIO</span>
+            </div>
+            <div class="text-[11px] text-[var(--ink-secondary)] mt-1">11. Sınıf Kimya • Termokimya</div>
+          </div>
+        </div>
+      </div>
 
-      <div class="countdown-bar" id="countdown">
-        <div class="time-box"><span class="num" id="days">00</span><span class="lbl">Gün</span></div>
-        <div class="time-box"><span class="num" id="hours">00</span><span class="lbl">Saat</span></div>
-        <div class="time-box"><span class="num" id="mins">00</span><span class="lbl">Dak</span></div>
-        <div class="time-box"><span class="num" id="secs">00</span><span class="lbl">Sn</span></div>
+      <!-- Bölüm 1: Oyun Modu Seçici -->
+      <div class="p-3.5 border-b border-[var(--border-grid)]">
+        <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-2">
+          01 / Oturum Modu
+        </div>
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[var(--bg-inset)] border border-[var(--border-grid)]">
+          <button id="mode-solo-btn" class="py-1.5 px-2 rounded-md text-[11px] font-bold bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm transition cursor-pointer">
+            👤 Tek Kişilik
+          </button>
+          <button id="mode-team-btn" class="py-1.5 px-2 rounded-md text-[11px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition cursor-pointer">
+            🏆 A vs B
+          </button>
+        </div>
+      </div>
+
+      <!-- Bölüm 2: Deney Modülleri (7 Bilimsel Modül — 28 Deney) -->
+      <div class="p-3.5 border-b border-[var(--border-grid)] flex-1">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            02 / Deney Modülleri
+          </span>
+          <span id="sidebar-progress" class="text-[10px] font-mono font-bold text-[var(--endo)]">0/28</span>
+        </div>
+
+        <nav id="module-nav" class="space-y-1">
+          <button data-filter="all" class="nav-item active w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">🎲 Tümü (Karışık Deste)</span>
+            <span class="font-mono text-[10px] opacity-75">28</span>
+          </button>
+          <button data-filter="dissolution" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">💧 Suda Çözünme</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-dissolution">0/4</span>
+          </button>
+          <button data-filter="phase_changes" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">🌡️ Hal Değişimleri</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-phase_changes">0/4</span>
+          </button>
+          <button data-filter="combustion" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">🔥 Yanma Tepkimeleri</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-combustion">0/4</span>
+          </button>
+          <button data-filter="acid_base_metal" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">⚗️ Asit-Baz & Metal</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-acid_base_metal">0/4</span>
+          </button>
+          <button data-filter="analysis_synthesis" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">🔄 Analiz & Sentez</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-analysis_synthesis">0/4</span>
+          </button>
+          <button data-filter="bond_ionization" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">⚡ Bağ & İyonlaşma</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-bond_ionization">0/4</span>
+          </button>
+          <button data-filter="biochem_atmo" class="nav-item w-full px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between text-left cursor-pointer">
+            <span class="truncate">🌿 Biyokimya & Atmosfer</span>
+            <span class="font-mono text-[10px] opacity-75" id="prog-biochem_atmo">0/4</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bölüm 3: Laboratuvar Araçları -->
+      <div class="p-3.5 space-y-1.5">
+        <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-1.5">
+          03 / Araçlar & Ayarlar
+        </div>
+
+        <button id="guide-btn" class="w-full px-3 py-2 rounded-lg bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)] border border-[var(--border-grid)] text-xs font-bold flex items-center justify-between cursor-pointer transition">
+          <span>📘 Bilimsel Konu Rehberi</span>
+          <span class="font-mono text-[10px] text-[var(--ink-secondary)]">[K]</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="theme-btn" class="px-2.5 py-2 rounded-lg bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)] border border-[var(--border-grid)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition" title="Gün Işığı / Gece Konsolu">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label">Gece</span>
+          </button>
+
+          <button id="sound-btn" class="px-2.5 py-2 rounded-lg bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)] border border-[var(--border-grid)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition" title="Ses Efektleri">
+            <span id="sound-icon">🔊</span>
+            <span>Ses</span>
+          </button>
+        </div>
+
+        <button id="reset-all-btn" class="w-full px-3 py-2 rounded-lg border border-[var(--border-grid)] hover:border-[var(--ink-primary)] text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center justify-center gap-1.5 cursor-pointer transition">
+          <span>↻</span> Oturumu Sıfırla
+        </button>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         2. ÜST TELEMETRİ ŞERİDİ (TOPBAR — 58px)
+         ===================================================================== -->
+    <header class="topbar-area select-none">
+      <!-- Sol: 10 Segmentli Tur İlerleme Çubuğu -->
+      <div class="flex items-center gap-3">
+        <span id="round-text" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)]">
+          TUR 01 / 10
+        </span>
+        <div id="round-segments" class="hidden sm:flex items-center gap-1" title="10 Deneylik Oturum İlerlemesi"></div>
+      </div>
+
+      <!-- Orta: Aktif Modül Rozeti & Turnuva Sırası -->
+      <div class="flex items-center gap-2">
+        <span id="mode-indicator" class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--bg-inset)] border border-[var(--border-grid)]">
+          🧪 Kimyasal Karışım Modu
+        </span>
+        <span id="turn-banner" class="hidden text-xs font-extrabold px-3 py-1 rounded-full">
+          A Takımı Sırası
+        </span>
+      </div>
+
+      <!-- Sağ: Telemetri Sayaçları -->
+      <div class="flex items-center gap-2">
+        <!-- Tek Kişilik Skor -->
+        <div id="solo-hud" class="flex items-center gap-2">
+          <div class="px-2.5 py-1 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)] text-xs font-mono">
+            DOĞRU: <strong id="correct-count" class="text-[var(--ok)]">0</strong>
+          </div>
+          <div class="px-2.5 py-1 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)] text-xs font-mono">
+            YANLIŞ: <strong id="wrong-count" class="text-[var(--err)]">0</strong>
+          </div>
+          <div class="hidden md:block px-2.5 py-1 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)] text-xs font-mono">
+            SERİ: <strong id="streak-count" class="text-[var(--exo)]">0</strong>
+          </div>
+        </div>
+
+        <!-- Takım Turnuvası Skor -->
+        <div id="team-hud" class="hidden flex items-center gap-2">
+          <div id="team-a-box" class="px-3 py-1 rounded border-2 border-[var(--endo)] bg-[var(--endo-soft)] text-xs font-mono font-extrabold">
+            A TAKIMI: <span id="team-a-score">0</span>
+          </div>
+          <div id="team-b-box" class="px-3 py-1 rounded border border-[var(--border-grid)] bg-[var(--bg-inset)] text-xs font-mono font-bold opacity-60">
+            B TAKIMI: <span id="team-b-score">0</span>
+          </div>
+        </div>
+
+        <button id="shuffle-btn" class="w-8 h-8 rounded bg-[var(--bg-inset)] hover:bg-[var(--bg-hover)] border border-[var(--border-grid)] font-mono font-bold text-sm flex items-center justify-center cursor-pointer transition" title="Farklı Senaryoya Geç">
+          ↻
+        </button>
       </div>
     </header>
 
-    <footer class="interactive">
-      <button class="btn-blow" id="blow-btn" disabled>Sürpriz Açıldığında Aktif Olacak!</button>
-    </footer>
+    <!-- =====================================================================
+         3. ANA 3 SÜTUNLU LABORATUVAR ÇALIŞMA ALANI
+         ===================================================================== -->
+    <main class="workspace-area">
+
+      <!-- SÜTUN 1: MADDE / OLAY SEÇİMİ -->
+      <section class="work-col justify-between gap-3">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--border-grid)]">
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] block">ADIM 01</span>
+            <h2 id="left-title" class="text-sm font-extrabold">Behere Atılacak Maddeyi Seç</h2>
+          </div>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)] text-[var(--ink-secondary)]">
+            TUŞ [1–4]
+          </span>
+        </div>
+
+        <div id="options-list" class="flex-1 flex flex-col justify-center gap-2.5 my-1"></div>
+
+        <div class="text-[11px] text-[var(--ink-secondary)] bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-lg px-3 py-2 flex items-center justify-between">
+          <span>İpucu: Seçim sonrası termometreyi izle.</span>
+          <span class="font-mono font-bold">25.0°C REF</span>
+        </div>
+      </section>
+
+      <!-- SÜTUN 2: CANLI DENEY İSTASYONU -->
+      <section class="work-col justify-between gap-3 bg-[var(--bg-paper)]">
+        <!-- Üst Ortam Bilgisi -->
+        <div class="bg-[var(--bg-surface)] border border-[var(--border-grid)] rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+          <span id="ctx-icon" class="text-2xl sm:text-3xl">💧</span>
+          <div class="min-w-0 flex-1">
+            <small id="ctx-label" class="block text-[10px] font-mono font-bold tracking-wider text-[var(--endo)] uppercase">
+              BEHERDEKİ ANA MADDE
+            </small>
+            <strong id="ctx-name" class="block text-sm sm:text-base font-extrabold truncate">
+              Saf Su — H₂O(s)
+            </strong>
+          </div>
+        </div>
+
+        <!-- Orta Enstrüman Sahnesi -->
+        <div class="flex-1 flex items-center justify-center gap-6 sm:gap-10 py-2">
+          <!-- Hassas Termometre (0°C - 100°C) -->
+          <div class="flex flex-col items-center gap-2">
+            <!-- Dijital Sıcaklık & ΔT Rozeti -->
+            <div class="flex flex-col items-center gap-1">
+              <div id="temp-num" class="font-mono text-lg sm:text-xl font-extrabold px-3 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] min-w-[98px] text-center">
+                25.0°C
+              </div>
+              <span id="delta-t-badge" class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--bg-inset)] text-[var(--ink-secondary)]">
+                ΔT = 0.0°C
+              </span>
+            </div>
+
+            <!-- Skala + Cıva Sütunu -->
+            <div class="flex items-center gap-2">
+              <div class="h-[185px] flex flex-col justify-between text-[10px] font-mono font-bold text-[var(--ink-muted)] py-1 text-right select-none">
+                <span>100°</span>
+                <span>75°</span>
+                <span>50°</span>
+                <span class="text-[var(--ok)]">25°</span>
+                <span>0°</span>
+              </div>
+
+              <div class="flex flex-col items-center">
+                <div class="thermo-column">
+                  <div id="bar-fill" class="thermo-fill"></div>
+                </div>
+                <div id="thermo-bulb" class="thermo-bulb"></div>
+              </div>
+            </div>
+
+            <span class="text-[10px] font-mono font-bold tracking-widest text-[var(--ink-secondary)]">ORTAM ISISI</span>
+          </div>
+
+          <!-- Beher (Kimyasal Mod) -->
+          <div id="beaker-wrap" class="flex flex-col items-center">
+            <div class="lab-beaker-lip"></div>
+            <div id="beaker-vessel" class="lab-beaker">
+              <div id="liquid" class="liquid-mass"></div>
+              <div id="particles" class="absolute inset-0 pointer-events-none"></div>
+              <div class="absolute right-2.5 top-6 bottom-6 flex flex-col justify-between text-[10px] font-mono font-bold text-[var(--ink-muted)] pointer-events-none select-none">
+                <span>— 300ml</span>
+                <span>— 200ml</span>
+                <span>— 100ml</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fiziksel / Biyolojik Olay Haznesi -->
+          <div id="physical-capsule" class="phys-chamber hidden flex flex-col items-center justify-center gap-3 p-4 text-center">
+            <div id="capsule-emoji" class="text-5xl sm:text-6xl transition-transform duration-500">🌡️</div>
+            <div id="capsule-state" class="text-[11px] font-mono font-bold px-3 py-1 rounded-full bg-[var(--bg-inset)] border border-[var(--border-grid)]">
+              Olay Bekleniyor
+            </div>
+            <div id="phys-particles" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- Gözlem & Karar Butonları -->
+        <div class="space-y-2.5">
+          <div id="mix-info" class="text-xs sm:text-sm font-medium text-center bg-[var(--bg-surface)] border border-[var(--border-grid)] rounded-xl px-3.5 py-2.5 min-h-[46px] flex items-center justify-center">
+            Sol taraftan bir madde veya olay seçerek deneyi başlat.
+          </div>
+
+          <div id="guess-area" class="hidden grid grid-cols-2 gap-2.5">
+            <button id="btn-endo" class="py-3 px-2 rounded-xl bg-[var(--endo)] hover:brightness-110 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition cursor-pointer shadow-sm">
+              <span>❄️ ENDOTERMİK [E]</span>
+              <span class="text-[11px] font-mono font-medium opacity-90">Isı Alan (ΔH &gt; 0)</span>
+            </button>
+            <button id="btn-exo" class="py-3 px-2 rounded-xl bg-[var(--exo)] hover:brightness-110 active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none text-white font-extrabold text-xs sm:text-sm flex flex-col items-center gap-0.5 transition cursor-pointer shadow-sm">
+              <span>🔥 EKZOTERMİK [X]</span>
+              <span class="text-[11px] font-mono font-medium opacity-90">Isı Veren (ΔH &lt; 0)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SÜTUN 3: POTANSİYEL ENERJİ DİYAGRAMI & ANALİZ -->
+      <section class="work-col justify-between gap-3">
+        <div class="flex items-center justify-between pb-2 border-b border-[var(--border-grid)]">
+          <div>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] block">ADIM 03</span>
+            <h2 class="text-sm font-extrabold">Potansiyel Enerji Diyagramı</h2>
+          </div>
+          <span id="dh-badge" class="font-mono text-xs font-extrabold px-2.5 py-1 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)]">
+            ΔH = ?
+          </span>
+        </div>
+
+        <!-- High-DPI Canvas -->
+        <div class="bg-[var(--bg-surface)] border border-[var(--border-grid)] rounded-xl p-2">
+          <canvas id="pe-chart" class="w-full h-[190px] block"></canvas>
+        </div>
+
+        <!-- Bilimsel Açıklama & Denklem -->
+        <div class="flex-1 bg-[var(--bg-surface)] border border-[var(--border-grid)] rounded-xl p-3 flex flex-col justify-center gap-2">
+          <div id="verdict-banner" class="hidden py-1.5 px-3 rounded-lg font-extrabold text-xs text-center"></div>
+          <div id="eq-line" class="hidden bg-[var(--bg-inset)] border border-[var(--border-grid)] px-2.5 py-1.5 rounded-lg font-mono text-[11px] font-bold overflow-x-auto"></div>
+          <p id="desc-text" class="text-xs leading-relaxed text-[var(--ink-secondary)]">
+            Deneyi başlattıktan sonra termometredeki sıcaklık artış veya azalışına bakarak tepkimenin türünü belirle.
+          </p>
+
+          <!-- 4'lü Termodinamik Parametre Gridi -->
+          <div id="param-grid" class="hidden grid grid-cols-2 gap-1.5 pt-1">
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-lg px-2.5 py-1.5">
+              <span class="block text-[9px] font-mono uppercase text-[var(--ink-muted)]">Sistem Entalpisi</span>
+              <strong id="param-enthalpy" class="text-[11px] font-bold">—</strong>
+            </div>
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-lg px-2.5 py-1.5">
+              <span class="block text-[9px] font-mono uppercase text-[var(--ink-muted)]">Ortam Sıcaklığı</span>
+              <strong id="param-temp" class="text-[11px] font-bold">—</strong>
+            </div>
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-lg px-2.5 py-1.5">
+              <span class="block text-[9px] font-mono uppercase text-[var(--ink-muted)]">Düşük T Kararlılık</span>
+              <strong id="param-stability" class="text-[11px] font-bold">—</strong>
+            </div>
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-lg px-2.5 py-1.5">
+              <span class="block text-[9px] font-mono uppercase text-[var(--ink-muted)]">Süreklilik</span>
+              <strong id="param-continuity" class="text-[11px] font-bold">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <button id="next-btn" class="hidden w-full py-2.5 rounded-xl bg-[#141619] hover:opacity-90 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm tracking-wide transition cursor-pointer">
+          Sonraki Deney [Enter] →
+        </button>
+      </section>
+    </main>
   </div>
 
-  <!-- Sürpriz Mektup Alanı -->
-  <div class="letter-card" id="letter"></div>
+  <!-- =====================================================================
+       BİLİMSEL KONU REHBERİ MODALI
+       ===================================================================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div class="bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-[var(--bg-inset)] border-b border-[var(--border-grid)] flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+          📘 11. Sınıf Termokimya & Entalpi Bilimsel Başvuru Rehberi
+        </h3>
+        <button id="close-guide-btn" class="w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-grid)] font-mono font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <!-- 3 Temel Entalpi Hesaplama Formülü -->
+        <div>
+          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-2">
+            01 / Standart Entalpi Değişimi (ΔH°) Hesaplama Bağıntıları
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-3">
+              <span class="block text-[10px] font-mono text-[var(--ink-secondary)] mb-1">Oluşum Entalpileri İle</span>
+              <div class="font-mono text-xs font-extrabold">ΔH° = Σn·ΔH°<sub>f(Ürün)</sub> − Σm·ΔH°<sub>f(Giren)</sub></div>
+            </div>
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-3">
+              <span class="block text-[10px] font-mono text-[var(--ink-secondary)] mb-1">Aktivasyon Enerjileri İle</span>
+              <div class="font-mono text-xs font-extrabold">ΔH = Ea<sub>i</sub> − Ea<sub>g</sub></div>
+            </div>
+            <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-3">
+              <span class="block text-[10px] font-mono text-[var(--ink-secondary)] mb-1">Bağ Enerjileri İle</span>
+              <div class="font-mono text-xs font-extrabold">ΔH = ΣE<sub>(Kırılan Bağ)</sub> − ΣE<sub>(Oluşan Bağ)</sub></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Maddelik Karşılaştırma Tablosu -->
+        <div>
+          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)] mb-2">
+            02 / Endotermik ve Ekzotermik Süreçlerin Karşılaştırması
+          </div>
+          <div class="border border-[var(--border-grid)] rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[var(--bg-inset)] border-b border-[var(--border-grid)]">
+                  <th class="py-2 px-3 font-mono font-bold text-[var(--ink-secondary)]">Özellik</th>
+                  <th class="py-2 px-3 font-extrabold text-[var(--endo)]">❄️ Endotermik (Isı Alan)</th>
+                  <th class="py-2 px-3 font-extrabold text-[var(--exo)]">🔥 Ekzotermik (Isı Veren)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border-grid)]">
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">1. Isı Alışverişi</td>
+                  <td class="py-2 px-3">Sistem çevreden ısı soğurur.</td>
+                  <td class="py-2 px-3">Sistem çevreye ısı yayar.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">2. Entalpi İşareti</td>
+                  <td class="py-2 px-3 font-mono font-bold text-[var(--endo)]">ΔH &gt; 0 (Pozitif)</td>
+                  <td class="py-2 px-3 font-mono font-bold text-[var(--exo)]">ΔH &lt; 0 (Negatif)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">3. Kapsam Karşılaştırması</td>
+                  <td class="py-2 px-3 font-mono">ΣH<sub>Ürünler</sub> &gt; ΣH<sub>Girenler</sub></td>
+                  <td class="py-2 px-3 font-mono">ΣH<sub>Ürünler</sub> &lt; ΣH<sub>Girenler</sub></td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">4. Sistem Entalpisi</td>
+                  <td class="py-2 px-3">Zamanla artar.</td>
+                  <td class="py-2 px-3">Zamanla azalır.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">5. Ortam Sıcaklığı (Yalıtılmış)</td>
+                  <td class="py-2 px-3">Ortam sıcaklığı düşer (ΔT &lt; 0).</td>
+                  <td class="py-2 px-3">Ortam sıcaklığı yükselir (ΔT &gt; 0).</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">6. Düşük Sıcaklıkta Kararlılık</td>
+                  <td class="py-2 px-3"><strong>Girenler</strong> daha kararlıdır.</td>
+                  <td class="py-2 px-3"><strong>Ürünler</strong> daha kararlıdır.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">7. Süreklilik Koşulu</td>
+                  <td class="py-2 px-3">Başladıktan sonra sürekli ısı ister.</td>
+                  <td class="py-2 px-3">Başladıktan sonra kendiliğinden sürer.</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-semibold text-[var(--ink-secondary)]">8. İleri / Geri Aktivasyon</td>
+                  <td class="py-2 px-3 font-mono">Ea<sub>i</sub> &gt; Ea<sub>g</sub></td>
+                  <td class="py-2 px-3 font-mono">Ea<sub>i</sub> &lt; Ea<sub>g</sub></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Kritik Kurallar ve İstisnalar -->
+        <div class="bg-[var(--bg-inset)] border border-[var(--border-strong)] rounded-xl p-3.5 space-y-1.5">
+          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+            03 / Kritik Termokimya İlkeleri & İstisnalar
+          </div>
+          <ul class="space-y-1 text-xs leading-relaxed text-[var(--ink-secondary)] list-disc list-inside">
+            <li><strong>Azot Gazının Yanması İstisnası:</strong> Yanma tepkimeleri genel olarak ekzotermiktir; ancak <span class="font-mono font-bold text-[var(--ink-primary)]">N₂(g) + O₂(g) → 2NO(g)</span> tepkimesi yüksek N≡N üçlü bağ enerjisi nedeniyle <strong>endotermiktir</strong> (ΔH° = +180.5 kJ).</li>
+            <li><strong>Bağ Kırılması ve Bağ Oluşumu:</strong> Atomlar arasındaki kimyasal bağların kırılması her zaman <strong>endotermik</strong> (ΔH &gt; 0), bağların oluşması ise her zaman <strong>ekzotermiktir</strong> (ΔH &lt; 0).</li>
+            <li><strong>Gazların Suda Çözünmesi:</strong> Gazların suda çözünmesi istisnasız <strong>ekzotermiktir</strong> (ΔH &lt; 0); bu nedenle sıcaklık arttıkça gazların sudaki çözünürlüğü azalır.</li>
+            <li><strong>İyonlaşma Enerjisi ve Elektron İlgisi:</strong> Gaz halindeki nötr bir atomdan elektron koparmak (İyonlaşma Enerjisi) daima <strong>endotermiktir</strong>; flor ve klor gibi ametallerin 1. elektron ilgileri ise <strong>ekzotermiktir</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       OTURUM SONU RAPOR MODALI
+       ===================================================================== -->
+  <div id="end-overlay" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-2xl p-6 max-w-lg w-full max-h-[90vh] flex flex-col gap-4 shadow-2xl">
+      <div class="text-center">
+        <div class="text-3xl mb-1">🏆</div>
+        <h2 id="end-title" class="text-lg sm:text-xl font-extrabold">Laboratuvar Oturumu Tamamlandı</h2>
+        <p id="end-subtitle" class="text-xs text-[var(--ink-secondary)] mt-0.5">10 Deneylik Termodinamik Değerlendirme</p>
+      </div>
+
+      <div id="end-stats-grid" class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-3">
+          <span class="block text-[11px] text-[var(--ink-secondary)]">Doğruluk</span>
+          <strong id="final-accuracy" class="text-lg font-mono font-extrabold text-[var(--ok)]">%0</strong>
+        </div>
+        <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-3">
+          <span class="block text-[11px] text-[var(--ink-secondary)]">Maks. Seri</span>
+          <strong id="final-streak" class="text-lg font-mono font-extrabold text-[var(--exo)]">0</strong>
+        </div>
+        <div class="bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-3">
+          <span class="block text-[11px] text-[var(--ink-secondary)]">Doğru / Yanlış</span>
+          <strong id="final-ratio" class="text-lg font-mono font-extrabold">0 / 0</strong>
+        </div>
+      </div>
+
+      <div id="end-team-summary" class="hidden bg-[var(--bg-inset)] border border-[var(--border-grid)] rounded-xl p-4 space-y-2">
+        <div class="flex justify-between items-center text-sm font-extrabold">
+          <span class="text-[var(--endo)]">A TAKIMI</span>
+          <span id="final-team-a" class="font-mono">0 Puan</span>
+        </div>
+        <div class="flex justify-between items-center text-sm font-extrabold">
+          <span class="text-[var(--exo)]">B TAKIMI</span>
+          <span id="final-team-b" class="font-mono">0 Puan</span>
+        </div>
+      </div>
+
+      <div id="missed-section" class="hidden flex-1 overflow-y-auto bg-[var(--bg-inset)] border border-[var(--err)] rounded-xl p-3 space-y-2">
+        <div class="text-xs font-extrabold text-[var(--err)]">📌 Tekrar Edilmesi Gereken Tepkimeler:</div>
+        <div id="missed-list" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <button id="restart-btn" class="w-full py-3 rounded-xl bg-[#141619] hover:opacity-90 text-white font-extrabold text-sm transition cursor-pointer">
+        Yeni Laboratuvar Oturumu Başlat ↻
+      </button>
+    </div>
+  </div>
 
   <script>
-    let isBirthday = false;
-
-    // GÜNCELLENEN GİZLİ METİN
-    const SECRET_MESSAGE = "iyiki doğdun güzelim benim iyiki tanımışım seni iyiki tekrar yazmışım iyiki düzelebilmişim senin için seni çok ama çok seviyorum belki önceki doğum günlerinde yanında olamadım ama şuan yanındayım ileride olanlardada yanında olucam iyiki doğmuşsun iyiki varsın iyiki benimlesin bebeğim benim arada tartışsakda seni çok sevdiğimi bilmeni istiyorum her zamanda böyle kalıcak tekrardan iyiki doğdun hayatım seni çok ama çok seviyorum ❤️";
-
-    // --- 1. THREE.JS 3D SAHNE KURULUMU ---
-    const container = document.getElementById('webgl-container');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070913, 0.05);
-
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 3.5, 7);
-    camera.lookAt(0, 0.8, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    container.appendChild(renderer.domElement);
-
-    // Işıklar
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-    scene.add(ambientLight);
-
-    const dirLight = new THREE.DirectionalLight(0xffe6a7, 0.8);
-    dirLight.position.set(5, 10, 7);
-    scene.add(dirLight);
-
-    const mainFlameLight = new THREE.PointLight(0xff7b00, 0, 8);
-    mainFlameLight.position.set(0, 2, 0);
-    scene.add(mainFlameLight);
-
-    // 3D Pasta Grubu
-    const cakeGroup = new THREE.Group();
-    cakeGroup.position.y = -6;
-
-    // Tabak
-    const plateGeo = new THREE.CylinderGeometry(2.2, 2.4, 0.1, 64);
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.8 });
-    const plate = new THREE.Mesh(plateGeo, plateMat);
-    plate.position.y = -0.05;
-    cakeGroup.add(plate);
-
-    // Alt Kat Pasta
-    const cakeBottomGeo = new THREE.CylinderGeometry(1.8, 1.8, 0.9, 64);
-    const cakeBottomMat = new THREE.MeshStandardMaterial({ color: 0xff477e, roughness: 0.3 });
-    const cakeBottom = new THREE.Mesh(cakeBottomGeo, cakeBottomMat);
-    cakeBottom.position.y = 0.45;
-    cakeGroup.add(cakeBottom);
-
-    // Üst Kat Krema
-    const cakeTopGeo = new THREE.CylinderGeometry(1.2, 1.2, 0.7, 64);
-    const cakeTopMat = new THREE.MeshStandardMaterial({ color: 0xfff0f5, roughness: 0.2 });
-    const cakeTop = new THREE.Mesh(cakeTopGeo, cakeTopMat);
-    cakeTop.position.y = 1.25;
-    cakeGroup.add(cakeTop);
-
-    // 4 ADET MUM
-    const candlesData = [];
-    const candlePositions = [
-      { x: -0.3, z: -0.3 },
-      { x: 0.3, z: -0.3 },
-      { x: -0.3, z: 0.3 },
-      { x: 0.3, z: 0.3 }
+    // =========================================================================
+    // 1. 7 BİLİMSEL MODÜL / 28 DOĞRULANMIŞ 11. SINIF TERMOKİMYA DENEY VERİTABANI
+    // =========================================================================
+    const SCENARIOS = [
+      {
+        id: "dissolution",
+        mode: "chemical",
+        modeBadge: "💧 Suda Çözünme Modülü",
+        leftTitle: "Saf Suya Eklenecek Maddeyi Seç",
+        ctxLabel: "BEHERDEKİ ÇÖZÜCÜ",
+        baseName: "Saf Su — H₂O(s) [25.0°C]",
+        baseEmoji: "💧",
+        baseColor: "rgba(0, 85, 255, 0.24)",
+        options: [
+          {
+            id: "cao_water",
+            name: "Sönmemiş Kireç",
+            emoji: "🪨",
+            sub: "CaO(k) • Katı Metal Oksit",
+            type: "exo",
+            endTemp: 68.5,
+            liquidColor: "rgba(148, 163, 184, 0.55)",
+            particle: "heat",
+            dh: "ΔH° = -65.2 kJ/mol",
+            eq: "CaO(k) + H₂O(s) → Ca(OH)₂(suda)   ΔH° = -65.2 kJ/mol",
+            obs: "CaO suyla tepkime vererek sönmüş kireç oluşturdu; sıcaklık 68.5°C'ye yükseldi.",
+            desc: "Sönmemiş kirecin suyla birleşerek kalsiyum hidroksit oluşturması yüksek hidratasyon ve bağ oluşum enerjisi nedeniyle çevreye ısı veren ekzotermik bir tepkimedir."
+          },
+          {
+            id: "nh4no3_water",
+            name: "Amonyum Nitrat",
+            emoji: "🧊",
+            sub: "NH₄NO₃(k) • İyonik Katı",
+            type: "endo",
+            endTemp: 6.2,
+            liquidColor: "rgba(0, 85, 255, 0.35)",
+            particle: "cold",
+            dh: "ΔH° = +25.7 kJ/mol",
+            eq: "NH₄NO₃(k) → NH₄⁺(suda) + NO₃⁻(suda)   ΔH° = +25.7 kJ/mol",
+            obs: "Kristaller çözünürken sudan ısı çekti; sıcaklık 6.2°C'ye düştü.",
+            desc: "Amonyum nitratın kristal örgü enerjisi, iyonların su molekülleriyle sarılma (hidratasyon) enerjisinden büyüktür; bu nedenle çözünme çevreden ısı alarak (endotermik) gerçekleşir."
+          },
+          {
+            id: "naoh_water",
+            name: "Sodyum Hidroksit",
+            emoji: "🧼",
+            sub: "NaOH(k) • Kuvvetli Baz Katısı",
+            type: "exo",
+            endTemp: 56.0,
+            liquidColor: "rgba(255, 61, 0, 0.3)",
+            particle: "heat",
+            dh: "ΔH° = -44.5 kJ/mol",
+            eq: "NaOH(k) → Na⁺(suda) + OH⁻(suda)   ΔH° = -44.5 kJ/mol",
+            obs: "NaOH çözünürken çözeltiye ısı yaydı; sıcaklık 56.0°C'ye fırladı.",
+            desc: "Na⁺ ve OH⁻ iyonlarının su dipolleriyle etkileşimi sırasında açığa çıkan hidratasyon enerjisi, kristal örgü enerjisini aştığı için çözünme ekzotermiktir."
+          },
+          {
+            id: "nacl_water",
+            name: "Sodyum Klorür",
+            emoji: "🧂",
+            sub: "NaCl(k) • İyonik Katı",
+            type: "endo",
+            endTemp: 21.8,
+            liquidColor: "rgba(56, 189, 248, 0.3)",
+            particle: "cold",
+            dh: "ΔH° = +3.9 kJ/mol",
+            eq: "NaCl(k) → Na⁺(suda) + Cl⁻(suda)   ΔH° = +3.9 kJ/mol",
+            obs: "Tuz çözünürken ortamdan az miktarda ısı aldı; sıcaklık 21.8°C oldu.",
+            desc: "NaCl katısının kristal örgü enerjisi (788 kJ/mol), hidratasyon enerjisinden (784.1 kJ/mol) 3.9 kJ/mol daha büyük olduğu için çözünme hafif endotermiktir."
+          }
+        ]
+      },
+      {
+        id: "phase_changes",
+        mode: "physical",
+        modeBadge: "🌡️ Hal Değişimleri Modülü",
+        leftTitle: "Fiziksel Hal Değişimi Seç",
+        ctxLabel: "FİZİKSEL SİSTEM SİMÜLATÖRÜ",
+        baseName: "Standart Ortam Koşulları [25.0°C]",
+        baseEmoji: "🌡️",
+        options: [
+          {
+            id: "ice_melt",
+            name: "Buzun Erimesi",
+            emoji: "🧊",
+            sub: "H₂O(k) → H₂O(s) • Katıdan Sıvıya",
+            capsuleState: "Erime (Katı → Sıvı)",
+            type: "endo",
+            endTemp: 9.0,
+            particle: "cold",
+            dh: "ΔH° = +6.01 kJ/mol",
+            eq: "H₂O(k) → H₂O(s)   ΔH° = +6.01 kJ/mol",
+            obs: "Buz erirken çevresindeki ortamdan ısı soğurdu; sıcaklık 9.0°C'ye düştü.",
+            desc: "Katı kristal yapıdaki su moleküllerinin arasındaki hidrojen bağlarının bir kısmını kırmak ve hareketliliği artırmak için dışarıdan ısı alınır (Endotermik)."
+          },
+          {
+            id: "ethanol_evap",
+            name: "Etanol Buharlaşması",
+            emoji: "🧴",
+            sub: "C₂H₅OH(s) → C₂H₅OH(g) • Sıvıdan Gaza",
+            capsuleState: "Buharlaşma (Sıvı → Gaz)",
+            type: "endo",
+            endTemp: 13.5,
+            particle: "cold",
+            dh: "ΔH° = +42.3 kJ/mol",
+            eq: "C₂H₅OH(s) → C₂H₅OH(g)   ΔH° = +42.3 kJ/mol",
+            obs: "Sıvı etanol buharlaşırken yüzeyden ısı çekti; sıcaklık 13.5°C'ye indi.",
+            desc: "Sıvı fazdaki moleküllerin birbirini çeken hidrojen bağları ve dipol kuvvetlerini yenerek gaz fazına geçmesi için dışarıdan enerji alınması gerekir (Endotermik)."
+          },
+          {
+            id: "water_freeze",
+            name: "Suyun Donması",
+            emoji: "❄️",
+            sub: "H₂O(s) → H₂O(k) • Sıvıdan Katıya",
+            capsuleState: "Donma (Sıvı → Katı)",
+            type: "exo",
+            endTemp: 34.0,
+            particle: "heat",
+            dh: "ΔH° = -6.01 kJ/mol",
+            eq: "H₂O(s) → H₂O(k)   ΔH° = -6.01 kJ/mol",
+            obs: "Su düzenli kristal yapıya geçerken çevreye ısı verdi; sıcaklık 34.0°C'ye çıktı.",
+            desc: "Sıvı moleküllerinin daha düşük enerjili ve düzenli katı kristal örgüye yerleşmesi sırasında aradaki enerji farkı çevreye ısı olarak salınır (Ekzotermik)."
+          },
+          {
+            id: "dry_ice",
+            name: "Kuru Buz Süblimleşmesi",
+            emoji: "🌫️",
+            sub: "CO₂(k) → CO₂(g) • Katıdan Gaza",
+            capsuleState: "Süblimleşme (Katı → Gaz)",
+            type: "endo",
+            endTemp: 4.5,
+            particle: "cold",
+            dh: "ΔH° = +25.2 kJ/mol",
+            eq: "CO₂(k) → CO₂(g)   ΔH° = +25.2 kJ/mol",
+            obs: "Katı CO₂ doğrudan gaz fazına geçerken ortamı 4.5°C'ye kadar soğuttu.",
+            desc: "Katı karbondioksit moleküllerini bir arada tutan London dağılım kuvvetlerinin tamamen yenilerek gaz fazına geçmesi yüksek enerji soğuran endotermik bir süreçtir."
+          }
+        ]
+      },
+      {
+        id: "combustion",
+        mode: "physical",
+        modeBadge: "🔥 Yanma Tepkimeleri Modülü",
+        leftTitle: "Oksijenle Yanma Tepkimesi Seç",
+        ctxLabel: "OKSİJEN ATMOSFERİ — O₂(g)",
+        baseName: "Kuru Hava Ortamı — O₂(g) [25.0°C]",
+        baseEmoji: "💨",
+        options: [
+          {
+            id: "ch4_burn",
+            name: "Metan Gazının Yanması",
+            emoji: "🔥",
+            sub: "CH₄(g) + 2O₂(g) • Hızlı Yanma",
+            capsuleState: "Hızlı Yanma (Alev)",
+            type: "exo",
+            endTemp: 92.0,
+            particle: "heat",
+            dh: "ΔH° = -890.4 kJ/mol",
+            eq: "CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(s)   ΔH° = -890.4 kJ/mol",
+            obs: "Metan yanarken ortama yoğun ısı yaydı; termometre 92.0°C'ye yükseldi.",
+            desc: "Kararlı C=O ve O–H bağlarının oluşumu sırasında açığa çıkan enerji, kırılan C–H ve O=O bağ enerjilerinden çok büyük olduğu için tepkime kuvvetle ekzotermiktir."
+          },
+          {
+            id: "iron_rust",
+            name: "Demirin Paslanması",
+            emoji: "⚙️",
+            sub: "4Fe(k) + 3O₂(g) • Yavaş Yanma",
+            capsuleState: "Yavaş Yanma (Oksitlenme)",
+            type: "exo",
+            endTemp: 54.0,
+            particle: "heat",
+            dh: "ΔH° = -1648.4 kJ",
+            eq: "4Fe(k) + 3O₂(g) → 2Fe₂O₃(k)   ΔH° = -1648.4 kJ",
+            obs: "Alevsiz yavaş yanma gerçekleşti; ortam sıcaklığı 54.0°C'ye ulaştı.",
+            desc: "Demirin oksitlenmesi alevsiz ve yavaş gerçekleşse de entalpi değişimi bakımından dışarıya yüksek miktarda ısı veren ekzotermik bir yanma tepkimesidir."
+          },
+          {
+            id: "n2_burn",
+            name: "Azot Gazının Yanması",
+            emoji: "⚡",
+            sub: "N₂(g) + O₂(g) • İstisna Yanma",
+            capsuleState: "Endotermik Yanma İstisnası",
+            type: "endo",
+            endTemp: 11.5,
+            particle: "cold",
+            dh: "ΔH° = +180.5 kJ",
+            eq: "N₂(g) + O₂(g) → 2NO(g)   ΔH° = +180.5 kJ",
+            obs: "İstisna tepkime! Azot yanarken ortamdan ısı soğurdu; sıcaklık 11.5°C'ye düştü.",
+            desc: "Azot molekülleri arasındaki çok güçlü N≡N üçlü kovalent bağını (945 kJ/mol) kırmak için gereken enerji, NO oluşumunda açığa çıkandan fazla olduğundan azotun yanması endotermiktir."
+          },
+          {
+            id: "h2_burn",
+            name: "Hidrojen Gazının Yanması",
+            emoji: "🚀",
+            sub: "H₂(g) + ½O₂(g) • Temiz Yakıt",
+            capsuleState: "Yüksek Enerjili Yanma",
+            type: "exo",
+            endTemp: 86.0,
+            particle: "heat",
+            dh: "ΔH° = -285.8 kJ/mol",
+            eq: "H₂(g) + ½O₂(g) → H₂O(s)   ΔH° = -285.8 kJ/mol",
+            obs: "Hidrojen oksijenle birleşerek su oluşturdu; sıcaklık 86.0°C'ye yükseldi.",
+            desc: "Elementel hidrojen ve oksijenden kararlı sıvı su moleküllerinin sentezlenmesi dışarıya yüksek ısı açığa çıkaran ekzotermik bir yanma tepkimesidir."
+          }
+        ]
+      },
+      {
+        id: "acid_base_metal",
+        mode: "chemical",
+        modeBadge: "⚗️ Asit-Baz & Metal Modülü",
+        leftTitle: "Beherdeki Çözeltiye Madde Ekle",
+        ctxLabel: "REAKSİYON KABI [25.0°C]",
+        baseName: "Sulu Reaksiyon Ortamı [25.0°C]",
+        baseEmoji: "⚗️",
+        baseColor: "rgba(100, 116, 139, 0.28)",
+        options: [
+          {
+            id: "hcl_naoh",
+            name: "HCl + NaOH Nötralleşmesi",
+            emoji: "💧",
+            sub: "HCl(suda) + NaOH(suda) • Asit-Baz",
+            type: "exo",
+            endTemp: 48.5,
+            liquidColor: "rgba(0, 85, 255, 0.32)",
+            particle: "heat",
+            dh: "ΔH° = -57.3 kJ/mol",
+            eq: "HCl(suda) + NaOH(suda) → NaCl(suda) + H₂O(s)   ΔH° = -57.3 kJ/mol",
+            obs: "H⁺ ve OH⁻ iyonları birleşerek su oluşturdu; sıcaklık 48.5°C'ye çıktı.",
+            desc: "Kuvvetli asit ve kuvvetli bazların sulu çözeltilerindeki net iyon tepkimesi (H⁺ + OH⁻ → H₂O) kovalent O–H bağı oluşumu nedeniyle daima ekzotermiktir."
+          },
+          {
+            id: "mg_hcl",
+            name: "Mg + 2HCl Metal-Asit",
+            emoji: "🔩",
+            sub: "Mg(k) + 2HCl(suda) • Aktif Metal",
+            type: "exo",
+            endTemp: 76.0,
+            liquidColor: "rgba(255, 61, 0, 0.35)",
+            particle: "heat",
+            dh: "ΔH° = -466.9 kJ/mol",
+            eq: "Mg(k) + 2HCl(suda) → MgCl₂(suda) + H₂(g)   ΔH° = -466.9 kJ/mol",
+            obs: "H₂ gazı kabarcıkları yükseldi; çözelti sıcaklığı 76.0°C'ye fırladı.",
+            desc: "Aktif magnezyum metalinin elektron vererek Mg²⁺ iyonuna yükseltgenmesi ve hidrate olması yüksek miktarda ısı açığa çıkaran ekzotermik bir redoks tepkimesidir."
+          },
+          {
+            id: "nahco3_hcl",
+            name: "NaHCO₃ + HCl Tepkimesi",
+            emoji: "🧪",
+            sub: "NaHCO₃(k) + HCl(suda) • Bikarbonat",
+            type: "endo",
+            endTemp: 15.2,
+            liquidColor: "rgba(56, 189, 248, 0.35)",
+            particle: "bubble",
+            dh: "ΔH° = +31.4 kJ/mol",
+            eq: "NaHCO₃(k) + HCl(suda) → NaCl(suda) + H₂O(s) + CO₂(g)   ΔH° = +31.4 kJ/mol",
+            obs: "CO₂ gazı çıkışı gerçekleşti ve çözelti sıcaklığı 15.2°C'ye düştü.",
+            desc: "Katı sodyum bikarbonatın kristal yapısının bozulması ve oluşan karbonik asidin CO₂ gazına ayrışması ortamdan ısı soğuran endotermik bir süreçtir."
+          },
+          {
+            id: "nahco3_ch3cooh",
+            name: "NaHCO₃ + CH₃COOH Tepkimesi",
+            emoji: "🍋",
+            sub: "NaHCO₃(k) + CH₃COOH(suda) • Asetik Asit",
+            type: "endo",
+            endTemp: 16.4,
+            liquidColor: "rgba(234, 179, 8, 0.35)",
+            particle: "bubble",
+            dh: "ΔH° = +28.1 kJ/mol",
+            eq: "NaHCO₃(k) + CH₃COOH(suda) → CH₃COONa(suda) + H₂O(s) + CO₂(g)   ΔH° = +28.1 kJ/mol",
+            obs: "Köpürerek CO₂ gazı çıktı; termometre 16.4°C'ye kadar soğudu.",
+            desc: "Zayıf asetik asit ile katı sodyum bikarbonat arasındaki gaz çıkışlı tepkime çevreden ısı alarak gerçekleştiği için endotermiktir."
+          }
+        ]
+      },
+      {
+        id: "analysis_synthesis",
+        mode: "physical",
+        modeBadge: "🔄 Analiz & Sentez Modülü",
+        leftTitle: "Ayrışma veya Sentez Tepkimesi Seç",
+        ctxLabel: "REAKTÖR SİSTEMİ [25.0°C]",
+        baseName: "Kapalı Kimyasal Reaktör [25.0°C]",
+        baseEmoji: "🔄",
+        options: [
+          {
+            id: "caco3_calcination",
+            name: "CaCO₃ Kalsinasyonu",
+            emoji: "🏛️",
+            sub: "CaCO₃(k) → CaO(k) + CO₂(g) • Analiz",
+            capsuleState: "Termal Ayrışma (Analiz)",
+            type: "endo",
+            endTemp: 8.5,
+            particle: "cold",
+            dh: "ΔH° = +178.3 kJ/mol",
+            eq: "CaCO₃(k) → CaO(k) + CO₂(g)   ΔH° = +178.3 kJ/mol",
+            obs: "Kireç taşının ayrışması ortamdan ısı çekti; sıcaklık 8.5°C'ye düştü.",
+            desc: "Kararlı kalsiyum karbonat bileşiğinin daha küçük bileşenlerine ayrışması (analiz tepkimesi) dışarıdan sürekli ısı gerektiren endotermik bir olaydır."
+          },
+          {
+            id: "water_electrolysis",
+            name: "Suyun Elektrolizi",
+            emoji: "🔋",
+            sub: "H₂O(s) → H₂(g) + ½O₂(g) • Analiz",
+            capsuleState: "Elektrik Enerjisiyle Ayrışma",
+            type: "endo",
+            endTemp: 7.0,
+            particle: "cold",
+            dh: "ΔH° = +285.8 kJ/mol",
+            eq: "H₂O(s) → H₂(g) + ½O₂(g)   ΔH° = +285.8 kJ/mol",
+            obs: "Su elementlerine ayrışırken dışarıdan enerji soğurdu; sıcaklık 7.0°C oldu.",
+            desc: "Kararlı H₂O moleküllerindeki kovalent O–H bağlarının koparılıp elementel gazlara dönüştürülmesi dışarıdan enerji alan endotermik bir analiz tepkimesidir."
+          },
+          {
+            id: "nh3_synthesis",
+            name: "Amonyak Sentezi",
+            emoji: "🏭",
+            sub: "N₂(g) + 3H₂(g) → 2NH₃(g) • Sentez",
+            capsuleState: "Gaz Fazında Sentez",
+            type: "exo",
+            endTemp: 62.0,
+            particle: "heat",
+            dh: "ΔH° = -92.2 kJ",
+            eq: "N₂(g) + 3H₂(g) → 2NH₃(g)   ΔH° = -92.2 kJ",
+            obs: "Elementlerden amonyak oluşurken ortama ısı yayıldı; sıcaklık 62.0°C'ye çıktı.",
+            desc: "Azot ve hidrojen gazlarından amonyak moleküllerinin oluşumu sırasında altı adet güçlü N–H bağının kurulması dışarıya net ısı açığa çıkarır (Ekzotermik)."
+          },
+          {
+            id: "so3_synthesis",
+            name: "SO₃ Sentezi",
+            emoji: "☁️",
+            sub: "SO₂(g) + ½O₂(g) → SO₃(g) • Sentez",
+            capsuleState: "Katalitik Sentez",
+            type: "exo",
+            endTemp: 64.5,
+            particle: "heat",
+            dh: "ΔH° = -98.9 kJ/mol",
+            eq: "SO₂(g) + ½O₂(g) → SO₃(g)   ΔH° = -98.9 kJ/mol",
+            obs: "Kükürt trioksit oluşumu ortama ısı verdi; sıcaklık 64.5°C'ye yükseldi.",
+            desc: "Kükürt dioksitin oksijenle birleşerek kükürt trioksit sentezlemesi yeni S=O bağlarının oluşumu nedeniyle çevreye ısı veren ekzotermik bir tepkimedir."
+          }
+        ]
+      },
+      {
+        id: "bond_ionization",
+        mode: "physical",
+        modeBadge: "⚡ Bağ & İyonlaşma Modülü",
+        leftTitle: "Moleküler / Atomik Olay Seç",
+        ctxLabel: "ATOMİK & MOLEKÜLER SİSTEM",
+        baseName: "Gaz & Sulu Faz Tanecik Sistemi [25.0°C]",
+        baseEmoji: "⚛️",
+        options: [
+          {
+            id: "h2_bond_break",
+            name: "H₂ Bağ Kırılması",
+            emoji: "✂️",
+            sub: "H₂(g) → 2H(g) • Kovalent Bağ Kopması",
+            capsuleState: "Bağ Kırılması (Atomlaşma)",
+            type: "endo",
+            endTemp: 5.0,
+            particle: "cold",
+            dh: "ΔH° = +436.0 kJ/mol",
+            eq: "H₂(g) → 2H(g)   ΔH° = +436.0 kJ/mol",
+            obs: "H–H bağını kırmak için ortamdan yüksek enerji soğuruldu; sıcaklık 5.0°C'ye indi.",
+            desc: "İki hidrojen atomu arasındaki çekim kuvvetini yenip bağı koparmak için sisteme dışarıdan enerji verilmesi zorunludur; bağ kırılması daima endotermiktir."
+          },
+          {
+            id: "cl_electron_affinity",
+            name: "Cl Elektron İlgisi",
+            emoji: "🧲",
+            sub: "Cl(g) + e⁻ → Cl⁻(g) • Elektron Alma",
+            capsuleState: "Anyon Oluşumu (Elektron İlgisi)",
+            type: "exo",
+            endTemp: 72.0,
+            particle: "heat",
+            dh: "ΔH° = -349.0 kJ/mol",
+            eq: "Cl(g) + e⁻ → Cl⁻(g)   ΔH° = -349.0 kJ/mol",
+            obs: "Klor atomu elektron yakalarken dışarıya enerji saldı; sıcaklık 72.0°C'ye çıktı.",
+            desc: "Gaz halindeki nötr klor atomunun çekirdeği bir elektronu kararlı oktet düzenine çekerken aradaki potansiyel enerji farkı dışarıya ısı olarak yayılır (Ekzotermik)."
+          },
+          {
+            id: "na_ionization",
+            name: "Na İyonlaşma Enerjisi",
+            emoji: "⚡",
+            sub: "Na(g) → Na⁺(g) + e⁻ • Elektron Koparma",
+            capsuleState: "Katyon Oluşumu (İyonlaşma)",
+            type: "endo",
+            endTemp: 4.0,
+            particle: "cold",
+            dh: "ΔH° = +495.8 kJ/mol",
+            eq: "Na(g) → Na⁺(g) + e⁻   ΔH° = +495.8 kJ/mol",
+            obs: "Atomdan elektron koparmak için ortamdan enerji alındı; sıcaklık 4.0°C'ye düştü.",
+            desc: "Pozitif yüklü çekirdeğin çekim etkisindeki değerlik elektronunu atomdan tamamen uzaklaştırmak için dışarıdan enerji verilmelidir; iyonlaşma enerjisi daima endotermiktir."
+          },
+          {
+            id: "nh3_gas_dissolve",
+            name: "NH₃ Gazının Suda Çözünmesi",
+            emoji: "🫧",
+            sub: "NH₃(g) → NH₃(suda) • Gaz Çözünmesi",
+            capsuleState: "Gazın Suda Çözünmesi",
+            type: "exo",
+            endTemp: 44.0,
+            particle: "heat",
+            dh: "ΔH° = -34.4 kJ/mol",
+            eq: "NH₃(g) → NH₃(suda)   ΔH° = -34.4 kJ/mol",
+            obs: "Amonyak gazı suda çözünürken ortama ısı verdi; sıcaklık 44.0°C'ye yükseldi.",
+            desc: "Gaz taneciklerinin yüksek kinetik enerjilerini kaybedip su molekülleriyle hidrojen bağları kurarak çözünmesi her zaman dışarıya ısı veren ekzotermik bir olaydır."
+          }
+        ]
+      },
+      {
+        id: "biochem_atmo",
+        mode: "physical",
+        modeBadge: "🌿 Biyokimya & Atmosfer Modülü",
+        leftTitle: "Biyokimyasal / Atmosferik Süreç Seç",
+        ctxLabel: "BİYOSFER & ATMOSFER SİSTEMİ",
+        baseName: "Canlı & Atmosfer Dengesi [25.0°C]",
+        baseEmoji: "🌍",
+        options: [
+          {
+            id: "photosynthesis",
+            name: "Fotosentez",
+            emoji: "🌱",
+            sub: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂",
+            capsuleState: "Işık Enerjisi Soğurulması",
+            type: "endo",
+            endTemp: 14.0,
+            particle: "cold",
+            dh: "ΔH° = +2803 kJ/mol",
+            eq: "6CO₂(g) + 6H₂O(s) → C₆H₁₂O₆(k) + 6O₂(g)   ΔH° = +2803 kJ/mol",
+            obs: "Sistem çevreden enerji soğurarak glikoz sentezledi; sıcaklık 14.0°C'ye düştü.",
+            desc: "Düşük enerjili inorganik CO₂ ve H₂O moleküllerinden yüksek kimyasal bağ enerjisine sahip glikoz molekülünün üretilmesi dışarıdan enerji alan endotermik bir süreçtir."
+          },
+          {
+            id: "cellular_resp",
+            name: "Hücresel Solunum",
+            emoji: "🏃",
+            sub: "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O",
+            capsuleState: "Biyokimyasal Oksidasyon",
+            type: "exo",
+            endTemp: 46.0,
+            particle: "heat",
+            dh: "ΔH° = -2803 kJ/mol",
+            eq: "C₆H₁₂O₆(k) + 6O₂(g) → 6CO₂(g) + 6H₂O(s)   ΔH° = -2803 kJ/mol",
+            obs: "Glikoz oksitlenirken ortama ısı enerjisi yayıldı; sıcaklık 46.0°C'ye çıktı.",
+            desc: "Fotosentezin tam tersi olan oksijenli solunumda glikozun parçalanarak kararlı CO₂ ve H₂O moleküllerine dönüşmesi çevreye ısı ve biyolojik enerji veren ekzotermik bir tepkimedir."
+          },
+          {
+            id: "vapor_condense",
+            name: "Su Buharı Yoğuşması",
+            emoji: "🌧️",
+            sub: "H₂O(g) → H₂O(s) • Gazdan Sıvıya",
+            capsuleState: "Yoğuşma (Gaz → Sıvı)",
+            type: "exo",
+            endTemp: 49.0,
+            particle: "heat",
+            dh: "ΔH° = -44.0 kJ/mol",
+            eq: "H₂O(g) → H₂O(s)   ΔH° = -44.0 kJ/mol",
+            obs: "Su buharı sıvılaşırken atmosfere gizli ısı saldı; sıcaklık 49.0°C'ye yükseldi.",
+            desc: "Gaz halindeki su moleküllerinin yavaşlayarak birbirleriyle hidrojen bağları oluşturup sıvılaşması sırasında aradaki enerji farkı çevreye ısı olarak verilir (Ekzotermik)."
+          },
+          {
+            id: "frost_deposition",
+            name: "Kırağılaşma",
+            emoji: "🌨️",
+            sub: "H₂O(g) → H₂O(k) • Gazdan Katıya",
+            capsuleState: "Kırağılaşma (Gaz → Katı)",
+            type: "exo",
+            endTemp: 52.0,
+            particle: "heat",
+            dh: "ΔH° = -51.1 kJ/mol",
+            eq: "H₂O(g) → H₂O(k)   ΔH° = -51.1 kJ/mol",
+            obs: "Su buharı doğrudan buz kristallerine dönüşürken çevreye ısı verdi; sıcaklık 52.0°C oldu.",
+            desc: "Süblimleşmenin tersi olan kırağılaşmada düzensiz gaz molekülleri en düzenli ve en düşük enerjili katı kristal yapıya geçerken çevreye ısı yayılır (Ekzotermik)."
+          }
+        ]
+      }
     ];
 
-    candlePositions.forEach(pos => {
-      const candleGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.45, 32);
-      const candleMat = new THREE.MeshStandardMaterial({ color: 0x3a86ff });
-      const candleMesh = new THREE.Mesh(candleGeo, candleMat);
-      candleMesh.position.set(pos.x, 1.82, pos.z);
-      cakeGroup.add(candleMesh);
-
-      const flameGeo = new THREE.SphereGeometry(0.065, 16, 16);
-      flameGeo.scale(1, 2.2, 1);
-      const flameMat = new THREE.MeshBasicMaterial({ color: 0xffb703 });
-      const flameMesh = new THREE.Mesh(flameGeo, flameMat);
-      flameMesh.position.set(pos.x, 2.12, pos.z);
-      cakeGroup.add(flameMesh);
-
-      candlesData.push({ flame: flameMesh, pos: pos });
-    });
-
-    // Yıldızlar
-    const particlesGeo = new THREE.BufferGeometry();
-    const particleCount = 200;
-    const posArray = new Float32Array(particleCount * 3);
-    for(let i=0; i<particleCount*3; i++) {
-      posArray[i] = (Math.random() - 0.5) * 15;
-    }
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-    const particlesMat = new THREE.PointsMaterial({ size: 0.03, color: 0xffbe0b, transparent: true, opacity: 0.8 });
-    const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
-    scene.add(particlesMesh);
-
-    scene.add(cakeGroup);
-
-
-    // --- 2. CANLI TARİH VE ANİMASYON TETİKLEME ---
-    function getTargetDate() {
-      const now = new Date();
-      let year = now.getFullYear();
-      let target = new Date(year, 10, 9, 0, 0, 0); // 10 = Kasım
-      if (now.getTime() > target.getTime() + (24 * 60 * 60 * 1000)) {
-        target = new Date(year + 1, 10, 9, 0, 0, 0);
+    // =========================================================================
+    // 2. WEB AUDIO PROSEDÜREL SES MOTORU
+    // =========================================================================
+    class LabSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
       }
-      return target;
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume();
+        }
+      }
+
+      playSelect(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        if (type === "exo") {
+          [330, 440, 554.37].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.2, now + i * 0.055 + 0.22);
+            gain.gain.setValueAtTime(0.07, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.27);
+          });
+        } else {
+          [783.99, 587.33, 440].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.065);
+            gain.gain.setValueAtTime(0.07, now + i * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.065);
+            osc.stop(now + i * 0.065 + 0.3);
+          });
+        }
+      }
+
+      playResult(isCorrect) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        if (isCorrect) {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+            gain.gain.setValueAtTime(0.08, now + idx * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.26);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.06);
+            osc.stop(now + idx * 0.06 + 0.28);
+          });
+        } else {
+          [220, 185].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.13);
+            gain.gain.setValueAtTime(0.05, now + idx * 0.13);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.13 + 0.24);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.13);
+            osc.stop(now + idx * 0.13 + 0.26);
+          });
+        }
+      }
     }
 
-    const targetDate = getTargetDate();
-    let cakeAnimatedIn = false;
+    const soundFX = new LabSoundEngine();
 
-    function triggerBirthdayArrival() {
-      if (cakeAnimatedIn) return;
-      cakeAnimatedIn = true;
-      isBirthday = true;
+    // =========================================================================
+    // 3. UYGULAMA DURUMU & MODÜL FİLTRELEME
+    // =========================================================================
+    let playMode = "solo"; // "solo" | "team"
+    let moduleFilter = "all"; // "all" veya senaryo id'si
+    let round = 1;
+    const maxRounds = 10;
 
-      document.title = "🎂 İyi Ki Doğdun!";
+    let correctCount = 0;
+    let wrongCount = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let roundResults = []; // 'ok' | 'no' | null
 
-      document.getElementById('main-title').innerText = "🎂 İYİ Kİ DOĞDUN SEVGİLİM! 🎂";
-      document.getElementById('sub-title').innerText = "Pastadaki mumları üfle ve dileğini tut!";
-      document.getElementById('countdown').style.display = "none";
-      
-      const btn = document.getElementById('blow-btn');
-      btn.disabled = false;
-      btn.innerText = "💨 Mumları Üfle!";
-      mainFlameLight.intensity = 2.5;
+    let teamAScore = 0;
+    let teamBScore = 0;
+    let activeTeam = "A";
+
+    let scenarioDeck = [];
+    const triedExperiments = new Set();
+    let missedHistory = [];
+
+    let currentScenario = null;
+    let selectedOption = null;
+    let hasAnswered = false;
+    let currentChartType = null;
+
+    // DOM Referansları
+    const optionsList = document.getElementById("options-list");
+    const modeIndicator = document.getElementById("mode-indicator");
+    const leftTitle = document.getElementById("left-title");
+    const ctxLabel = document.getElementById("ctx-label");
+    const ctxIcon = document.getElementById("ctx-icon");
+    const ctxName = document.getElementById("ctx-name");
+    const beakerWrap = document.getElementById("beaker-wrap");
+    const physicalCapsule = document.getElementById("physical-capsule");
+    const capsuleEmoji = document.getElementById("capsule-emoji");
+    const capsuleState = document.getElementById("capsule-state");
+    const tempNum = document.getElementById("temp-num");
+    const deltaTBadge = document.getElementById("delta-t-badge");
+    const barFill = document.getElementById("bar-fill");
+    const thermoBulb = document.getElementById("thermo-bulb");
+    const liquid = document.getElementById("liquid");
+    const particles = document.getElementById("particles");
+    const physParticles = document.getElementById("phys-particles");
+    const mixInfo = document.getElementById("mix-info");
+    const guessArea = document.getElementById("guess-area");
+    const btnEndo = document.getElementById("btn-endo");
+    const btnExo = document.getElementById("btn-exo");
+    const dhBadge = document.getElementById("dh-badge");
+    const verdictBanner = document.getElementById("verdict-banner");
+    const descText = document.getElementById("desc-text");
+    const eqLine = document.getElementById("eq-line");
+    const paramGrid = document.getElementById("param-grid");
+    const paramEnthalpy = document.getElementById("param-enthalpy");
+    const paramTemp = document.getElementById("param-temp");
+    const paramStability = document.getElementById("param-stability");
+    const paramContinuity = document.getElementById("param-continuity");
+    const nextBtn = document.getElementById("next-btn");
+    const roundText = document.getElementById("round-text");
+    const roundSegments = document.getElementById("round-segments");
+
+    const correctEl = document.getElementById("correct-count");
+    const wrongEl = document.getElementById("wrong-count");
+    const streakEl = document.getElementById("streak-count");
+    const teamAScoreEl = document.getElementById("team-a-score");
+    const teamBScoreEl = document.getElementById("team-b-score");
+    const teamABox = document.getElementById("team-a-box");
+    const teamBBox = document.getElementById("team-b-box");
+    const turnBanner = document.getElementById("turn-banner");
+
+    const canvas = document.getElementById("pe-chart");
+    const ctx = canvas.getContext("2d");
+
+    function drawNextScenario() {
+      if (moduleFilter !== "all") {
+        const found = SCENARIOS.find(s => s.id === moduleFilter);
+        if (found) return found;
+      }
+      if (scenarioDeck.length === 0) {
+        scenarioDeck = [...SCENARIOS].sort(() => Math.random() - 0.5);
+      }
+      return scenarioDeck.pop();
     }
 
-    function updateCountdown() {
-      const now = new Date();
-      const diff = targetDate - now;
-      const isToday = (now.getMonth() === 10 && now.getDate() === 9);
+    // =========================================================================
+    // 4. ORANTILI TERMOMETRE & ΔT HESAPLAMA
+    // =========================================================================
+    function getTempVisuals(tempC) {
+      const clamped = Math.max(0, Math.min(100, tempC));
+      const pct = 5 + (clamped / 100) * 95;
 
-      if (isToday || diff <= 0) {
-        triggerBirthdayArrival();
+      let color = "#0d9488"; // Nötr 25°C
+      if (tempC < 24.5) color = "#0055ff";      // Soğuma (Endotermik Cobalt)
+      else if (tempC > 25.5) color = "#ff3d00"; // Isınma (Ekzotermik Vermilion)
+
+      return { pct, color };
+    }
+
+    function setThermometerInstant(tempC) {
+      const { pct, color } = getTempVisuals(tempC);
+      tempNum.textContent = `${tempC.toFixed(1)}°C`;
+      tempNum.style.color = color;
+      deltaTBadge.textContent = "ΔT = 0.0°C";
+      deltaTBadge.style.color = "var(--ink-secondary)";
+      barFill.style.height = `${pct}%`;
+      barFill.style.backgroundColor = color;
+      thermoBulb.style.backgroundColor = color;
+    }
+
+    function animateTemp(from, to) {
+      const duration = 850;
+      const start = performance.now();
+      const targetVis = getTempVisuals(to);
+
+      barFill.style.height = `${targetVis.pct}%`;
+      barFill.style.backgroundColor = targetVis.color;
+      thermoBulb.style.backgroundColor = targetVis.color;
+      tempNum.style.color = targetVis.color;
+      deltaTBadge.style.color = targetVis.color;
+
+      function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const currentVal = from + (to - from) * eased;
+        const diff = currentVal - from;
+        const sign = diff > 0.05 ? "+" : "";
+        tempNum.textContent = `${currentVal.toFixed(1)}°C`;
+        deltaTBadge.textContent = `ΔT = ${sign}${diff.toFixed(1)}°C`;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 5. TELEMETRİ, SEGMENTLER & MENÜ İLERLEMESİ
+    // =========================================================================
+    function renderRoundSegments() {
+      roundSegments.innerHTML = "";
+      for (let i = 1; i <= maxRounds; i++) {
+        const seg = document.createElement("span");
+        const status = roundResults[i - 1];
+        let bg = "var(--bg-inset)";
+        let border = "var(--border-grid)";
+
+        if (status === "ok") {
+          bg = "var(--ok)";
+          border = "var(--ok)";
+        } else if (status === "no") {
+          bg = "var(--err)";
+          border = "var(--err)";
+        } else if (i === round) {
+          bg = "var(--ink-primary)";
+          border = "var(--ink-primary)";
+        }
+
+        seg.style.cssText = `width: 16px; height: 6px; border-radius: 2px; background: ${bg}; border: 1px solid ${border}; transition: all 0.2s ease;`;
+        roundSegments.appendChild(seg);
+      }
+    }
+
+    function updateSidebarProgress() {
+      document.getElementById("sidebar-progress").textContent = `${triedExperiments.size}/28`;
+      SCENARIOS.forEach(sc => {
+        const el = document.getElementById(`prog-${sc.id}`);
+        if (el) {
+          const done = sc.options.filter(o => triedExperiments.has(o.id)).length;
+          el.textContent = `${done}/${sc.options.length}`;
+        }
+      });
+    }
+
+    function updateHUD() {
+      const paddedRound = String(round).padStart(2, "0");
+      roundText.textContent = `TUR ${paddedRound} / ${maxRounds}`;
+      correctEl.textContent = correctCount;
+      wrongEl.textContent = wrongCount;
+      streakEl.textContent = streak;
+
+      renderRoundSegments();
+      updateSidebarProgress();
+
+      if (playMode === "team") {
+        activeTeam = round % 2 === 1 ? "A" : "B";
+        teamAScoreEl.textContent = teamAScore;
+        teamBScoreEl.textContent = teamBScore;
+        turnBanner.classList.remove("hidden");
+
+        if (activeTeam === "A") {
+          turnBanner.textContent = "A TAKIMI SIRASI";
+          turnBanner.style.backgroundColor = "var(--endo-soft)";
+          turnBanner.style.color = "var(--endo)";
+          turnBanner.style.border = "1px solid var(--endo)";
+          teamABox.className = "px-3 py-1 rounded border-2 border-[var(--endo)] bg-[var(--endo-soft)] text-xs font-mono font-extrabold";
+          teamBBox.className = "px-3 py-1 rounded border border-[var(--border-grid)] bg-[var(--bg-inset)] text-xs font-mono font-bold opacity-55";
+        } else {
+          turnBanner.textContent = "B TAKIMI SIRASI";
+          turnBanner.style.backgroundColor = "var(--exo-soft)";
+          turnBanner.style.color = "var(--exo)";
+          turnBanner.style.border = "1px solid var(--exo)";
+          teamBBox.className = "px-3 py-1 rounded border-2 border-[var(--exo)] bg-[var(--exo-soft)] text-xs font-mono font-extrabold";
+          teamABox.className = "px-3 py-1 rounded border border-[var(--border-grid)] bg-[var(--bg-inset)] text-xs font-mono font-bold opacity-55";
+        }
+      } else {
+        turnBanner.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 6. TUR BAŞLATMA & DENEY AKIŞI
+    // =========================================================================
+    function startRound() {
+      selectedOption = null;
+      hasAnswered = false;
+      currentChartType = null;
+
+      const raw = drawNextScenario();
+      currentScenario = {
+        ...raw,
+        options: [...raw.options].sort(() => Math.random() - 0.5)
+      };
+
+      updateHUD();
+
+      modeIndicator.textContent = currentScenario.modeBadge;
+      leftTitle.textContent = currentScenario.leftTitle;
+      ctxLabel.textContent = currentScenario.ctxLabel;
+      ctxIcon.textContent = currentScenario.baseEmoji;
+      ctxName.textContent = currentScenario.baseName;
+      dhBadge.textContent = "ΔH = ?";
+
+      if (currentScenario.mode === "chemical") {
+        beakerWrap.classList.remove("hidden");
+        physicalCapsule.classList.add("hidden");
+        liquid.classList.remove("agitate");
+        liquid.style.height = "44%";
+        liquid.style.backgroundColor = currentScenario.baseColor;
+      } else {
+        beakerWrap.classList.add("hidden");
+        physicalCapsule.classList.remove("hidden");
+        capsuleEmoji.textContent = currentScenario.baseEmoji;
+        capsuleEmoji.style.transform = "scale(1)";
+        capsuleState.textContent = "Olay Bekleniyor";
+      }
+
+      setThermometerInstant(25.0);
+      particles.innerHTML = "";
+      physParticles.innerHTML = "";
+
+      mixInfo.textContent = "Sol taraftan bir madde veya olay seçerek deneyi başlat.";
+      guessArea.classList.add("hidden");
+      verdictBanner.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      eqLine.classList.add("hidden");
+      paramGrid.classList.add("hidden");
+      btnEndo.disabled = false;
+      btnExo.disabled = false;
+      descText.textContent = "Deneyi başlattıktan sonra termometredeki sıcaklık artış veya azalışına bakarak tepkimenin türünü belirle.";
+
+      renderOptions();
+      resizeAndDrawChart(null, 1);
+    }
+
+    function renderOptions() {
+      optionsList.innerHTML = "";
+      currentScenario.options.forEach((opt, idx) => {
+        const isTried = triedExperiments.has(opt.id);
+        const btn = document.createElement("button");
+        btn.className = "tactile-opt p-3 sm:p-3.5 flex items-center gap-3 text-left cursor-pointer";
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded bg-[var(--bg-inset)] border border-[var(--border-grid)] text-[11px] font-mono font-extrabold text-[var(--ink-secondary)] flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <span class="text-2xl sm:text-3xl shrink-0">${opt.emoji}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <strong class="text-sm font-extrabold truncate">${opt.name}</strong>
+              ${isTried ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--ok-soft)] text-[var(--ok)]">✓ DENENDİ</span>` : ""}
+            </div>
+            <small class="block text-xs text-[var(--ink-secondary)] truncate mt-0.5">${opt.sub}</small>
+          </div>
+        `;
+        btn.addEventListener("click", () => selectOption(opt, btn));
+        optionsList.appendChild(btn);
+      });
+    }
+
+    function selectOption(opt, btnEl) {
+      if (selectedOption) return;
+      selectedOption = opt;
+      triedExperiments.add(opt.id);
+      updateSidebarProgress();
+
+      soundFX.playSelect(opt.type);
+
+      document.querySelectorAll(".tactile-opt").forEach(b => (b.disabled = true));
+      btnEl.classList.add("selected");
+
+      if (currentScenario.mode === "chemical") {
+        liquid.style.height = "72%";
+        liquid.style.backgroundColor = opt.liquidColor;
+        liquid.classList.remove("agitate");
+        void liquid.offsetWidth;
+        liquid.classList.add("agitate");
+        spawnParticles(particles, opt.particle);
+      } else {
+        capsuleEmoji.textContent = opt.emoji;
+        capsuleEmoji.style.transform = "scale(1.16)";
+        capsuleState.textContent = opt.capsuleState;
+        spawnParticles(physParticles, opt.particle);
+      }
+
+      mixInfo.textContent = opt.obs;
+      animateTemp(25.0, opt.endTemp);
+      guessArea.classList.remove("hidden");
+    }
+
+    function spawnParticles(targetLayer, type) {
+      targetLayer.innerHTML = "";
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement("div");
+        const size = Math.random() * 7 + 5;
+        d.style.width = `${size}px`;
+        d.style.height = `${size}px`;
+        d.style.left = `${Math.random() * 82 + 8}%`;
+        d.style.animationDelay = `${Math.random() * 1.2}s`;
+
+        if (type === "cold") {
+          d.className = "fx-sink";
+          d.style.backgroundColor = "rgba(0, 85, 255, 0.75)";
+        } else if (type === "heat") {
+          d.className = "fx-rise";
+          d.style.backgroundColor = "rgba(255, 61, 0, 0.8)";
+        } else {
+          d.className = "fx-rise";
+          d.style.backgroundColor = "rgba(100, 116, 139, 0.65)";
+        }
+        targetLayer.appendChild(d);
+      }
+    }
+
+    // =========================================================================
+    // 7. CEVAP DEĞERLENDİRME
+    // =========================================================================
+    btnEndo.addEventListener("click", () => checkAnswer("endo"));
+    btnExo.addEventListener("click", () => checkAnswer("exo"));
+
+    function checkAnswer(choice) {
+      if (hasAnswered || !selectedOption) return;
+      hasAnswered = true;
+      btnEndo.disabled = true;
+      btnExo.disabled = true;
+
+      const isCorrect = choice === selectedOption.type;
+      soundFX.playResult(isCorrect);
+      roundResults[round - 1] = isCorrect ? "ok" : "no";
+
+      verdictBanner.classList.remove("hidden");
+
+      if (isCorrect) {
+        if (playMode === "solo") {
+          correctCount++;
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+        } else {
+          if (activeTeam === "A") teamAScore += 100;
+          else teamBScore += 100;
+        }
+
+        verdictBanner.style.backgroundColor = "var(--ok-soft)";
+        verdictBanner.style.color = "var(--ok)";
+        verdictBanner.style.border = "1px solid var(--ok)";
+        const prefix = playMode === "team" ? `[${activeTeam} TAKIMI +100] ` : "";
+        verdictBanner.textContent = `✓ ${prefix}DOĞRU — ${selectedOption.type === "endo" ? "Endotermik (Isı Alan)" : "Ekzotermik (Isı Veren)"}`;
+      } else {
+        if (playMode === "solo") {
+          wrongCount++;
+          streak = 0;
+        }
+        missedHistory.push({
+          name: selectedOption.name,
+          eq: selectedOption.eq,
+          correctType: selectedOption.type === "endo" ? "Endotermik (ΔH > 0)" : "Ekzotermik (ΔH < 0)"
+        });
+
+        verdictBanner.style.backgroundColor = "var(--err-soft)";
+        verdictBanner.style.color = "var(--err)";
+        verdictBanner.style.border = "1px solid var(--err)";
+        verdictBanner.textContent = `✕ YANLIŞ — Doğrusu: ${selectedOption.type === "endo" ? "Endotermik (ΔH > 0)" : "Ekzotermik (ΔH < 0)"}`;
+      }
+
+      updateHUD();
+
+      dhBadge.textContent = selectedOption.dh;
+      descText.textContent = selectedOption.desc;
+      eqLine.textContent = selectedOption.eq;
+      eqLine.classList.remove("hidden");
+
+      // 4'lü Termodinamik Parametre Panelini Doldur
+      const isEndo = selectedOption.type === "endo";
+      paramEnthalpy.textContent = isEndo ? "Artar (Hürün > Hgiren)" : "Azalır (Hürün < Hgiren)";
+      paramEnthalpy.style.color = isEndo ? "var(--endo)" : "var(--exo)";
+      paramTemp.textContent = isEndo ? "Düşer (ΔT < 0)" : "Yükselir (ΔT > 0)";
+      paramTemp.style.color = isEndo ? "var(--endo)" : "var(--exo)";
+      paramStability.textContent = isEndo ? "Girenler daha kararlı" : "Ürünler daha kararlı";
+      paramContinuity.textContent = isEndo ? "Sürekli ısı gerektirir" : "Kendiliğinden sürer";
+      paramGrid.classList.remove("hidden");
+
+      currentChartType = selectedOption.type;
+      animatePEChart(currentChartType);
+
+      nextBtn.textContent = round >= maxRounds ? "Laboratuvar Raporunu Gör 🏆" : "Sonraki Deney [Enter] →";
+      nextBtn.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 8. TEMAYA DUYARLI HIGH-DPI POTANSİYEL ENERJİ GRAFİĞİ
+    // =========================================================================
+    function getThemeVar(name) {
+      return getComputedStyle(document.body).getPropertyValue(name).trim();
+    }
+
+    function resizeAndDrawChart(type, progress = 1) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(260, Math.floor(rect.width));
+      const h = Math.max(185, Math.floor(rect.height));
+
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+
+      const gridColor = getThemeVar("--chart-grid");
+      const axisColor = getThemeVar("--chart-axis");
+      const textColor = getThemeVar("--chart-text");
+      const endoColor = getThemeVar("--endo");
+      const exoColor = getThemeVar("--exo");
+      const okColor = getThemeVar("--ok");
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      // Mimari milimetrik kâğıt ızgarası
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      for (let gx = 46; gx < w - 14; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 16);
+        ctx.lineTo(gx, h - 26);
+        ctx.stroke();
+      }
+      for (let gy = 24; gy < h - 26; gy += 30) {
+        ctx.beginPath();
+        ctx.moveTo(46, gy);
+        ctx.lineTo(w - 14, gy);
+        ctx.stroke();
+      }
+
+      // Eksenler
+      ctx.strokeStyle = axisColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(46, 14);
+      ctx.lineTo(46, h - 26);
+      ctx.lineTo(w - 14, h - 26);
+      ctx.stroke();
+
+      ctx.fillStyle = axisColor;
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillText("PE (kJ)", 6, 20);
+      ctx.fillText("TEPKİME KOORDİNATI", w - 135, h - 9);
+
+      if (!type) {
+        ctx.fillStyle = axisColor;
+        ctx.font = '500 12px "Inter", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("Karar sonrası entalpi diyagramı çizilir", w / 2 + 16, h / 2);
+        ctx.textAlign = "left";
+        ctx.restore();
         return;
       }
 
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const s = Math.floor((diff % (1000 * 60)) / 1000);
+      const isEndo = type === "endo";
+      const startY = isEndo ? h * 0.68 : h * 0.36;
+      const peakY = h * 0.16;
+      const endY = isEndo ? h * 0.35 : h * 0.70;
+      const curveColor = isEndo ? endoColor : exoColor;
 
-      document.getElementById('days').innerText = String(d).padStart(2, '0');
-      document.getElementById('hours').innerText = String(h).padStart(2, '0');
-      document.getElementById('mins').innerText = String(m).padStart(2, '0');
-      document.getElementById('secs').innerText = String(s).padStart(2, '0');
+      const x0 = 56;
+      const x1 = w * 0.27;
+      const peakX = w * 0.52;
+      const x2 = w * 0.75;
+      const x3 = w - 20;
+
+      // Kesikli referans çizgileri
+      ctx.save();
+      // Eai (İleri Aktivasyon Enerjisi) oku
+      const eaiX = x1 + 10;
+      ctx.strokeStyle = "#8b5cf6";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(eaiX, startY);
+      ctx.lineTo(eaiX, peakY);
+      ctx.stroke();
+      ctx.fillStyle = "#8b5cf6";
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.fillText("Eai", eaiX + 4, (startY + peakY) / 2);
+
+      // Eag (Geri Aktivasyon Enerjisi) oku
+      const eagX = x2 - 26;
+      ctx.strokeStyle = "#d97706";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(eagX, endY);
+      ctx.lineTo(eagX, peakY);
+      ctx.stroke();
+      ctx.fillStyle = "#d97706";
+      ctx.fillText("Eag", eagX - 24, (endY + peakY) / 2);
+
+      // ΔH oku
+      const dhX = x2 - 6;
+      ctx.strokeStyle = okColor;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(dhX, startY);
+      ctx.lineTo(dhX, endY);
+      ctx.stroke();
+
+      const dir = endY < startY ? -1 : 1;
+      ctx.fillStyle = okColor;
+      ctx.beginPath();
+      ctx.moveTo(dhX, endY);
+      ctx.lineTo(dhX - 4, endY - dir * 7);
+      ctx.lineTo(dhX + 4, endY - dir * 7);
+      ctx.fill();
+
+      // Eğri çizimi
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(46, 0, (w - 46) * progress, h);
+      ctx.clip();
+
+      ctx.strokeStyle = curveColor;
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x0, startY);
+      ctx.lineTo(x1, startY);
+      ctx.bezierCurveTo(x1 + (peakX - x1) * 0.55, startY, peakX - (peakX - x1) * 0.45, peakY, peakX, peakY);
+      ctx.bezierCurveTo(peakX + (x2 - peakX) * 0.45, peakY, x2 - (x2 - peakX) * 0.55, endY, x2, endY);
+      ctx.lineTo(x3, endY);
+      ctx.stroke();
+
+      ctx.fillStyle = curveColor;
+      ctx.beginPath();
+      ctx.arc(peakX, peakY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Etiketler
+      ctx.fillStyle = textColor;
+      ctx.font = '700 11px "Inter", sans-serif';
+      ctx.fillText("Girenler", x0 + 2, startY - 7);
+      ctx.fillText("Ürünler", x2 + 4, endY - 7);
+
+      ctx.font = '700 10px "Inter", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText("Aktifleşmiş Kompleks", peakX, peakY - 9);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = okColor;
+      ctx.font = '800 11px "JetBrains Mono", monospace';
+      ctx.fillText(isEndo ? "ΔH > 0" : "ΔH < 0", dhX + 6, (startY + endY) / 2 + 4);
+
+      ctx.restore();
     }
 
-    setInterval(updateCountdown, 1000);
-    updateCountdown();
+    function animatePEChart(type) {
+      const start = performance.now();
+      const dur = 500;
+      function step(now) {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        resizeAndDrawChart(type, eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
 
+    window.addEventListener("resize", () => resizeAndDrawChart(currentChartType, 1));
 
-    // --- 3. DUMAN EFEKTİ & RENDER DÖNGÜSÜ ---
-    let smokeParticles = [];
-    let isBlown = false;
-
-    function createSmokeForCandles() {
-      candlesData.forEach(c => {
-        for(let i=0; i<10; i++) {
-          const geo = new THREE.SphereGeometry(0.03 + Math.random()*0.02, 8, 8);
-          const mat = new THREE.MeshBasicMaterial({ color: 0xcccccc, transparent: true, opacity: 0.6 });
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(c.pos.x, 2.1, c.pos.z);
-          mesh.userData = {
-            vx: (Math.random() - 0.5) * 0.01,
-            vy: 0.015 + Math.random() * 0.01,
-            vz: (Math.random() - 0.5) * 0.01,
-            life: 1.0
-          };
-          smokeParticles.push(mesh);
-          scene.add(mesh);
-        }
+    // =========================================================================
+    // 9. SOL MENÜ ETKİLEŞİMLERİ, TEMA & KLAVYE KISAYOLLARI
+    // =========================================================================
+    // Modül Filtreleme
+    document.querySelectorAll("#module-nav .nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#module-nav .nav-item").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        moduleFilter = btn.dataset.filter;
+        startRound();
       });
-    }
-
-    let mouseX = 0, mouseY = 0;
-    window.addEventListener('mousemove', (e) => {
-      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.8;
-      mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
     });
 
-    let clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const elapsedTime = clock.getElapsedTime();
+    // Oyun Modu Geçişi
+    const modeSoloBtn = document.getElementById("mode-solo-btn");
+    const modeTeamBtn = document.getElementById("mode-team-btn");
+    const soloHud = document.getElementById("solo-hud");
+    const teamHud = document.getElementById("team-hud");
 
-      if (cakeAnimatedIn) {
-        if (cakeGroup.position.y < 0) {
-          cakeGroup.position.y += (0 - cakeGroup.position.y) * 0.04;
+    function switchPlayMode(newMode) {
+      if (playMode === newMode) return;
+      playMode = newMode;
+      if (playMode === "solo") {
+        modeSoloBtn.className = "py-1.5 px-2 rounded-md text-[11px] font-bold bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm transition cursor-pointer";
+        modeTeamBtn.className = "py-1.5 px-2 rounded-md text-[11px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition cursor-pointer";
+        soloHud.classList.remove("hidden");
+        teamHud.classList.add("hidden");
+      } else {
+        modeTeamBtn.className = "py-1.5 px-2 rounded-md text-[11px] font-bold bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm transition cursor-pointer";
+        modeSoloBtn.className = "py-1.5 px-2 rounded-md text-[11px] font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition cursor-pointer";
+        teamHud.classList.remove("hidden");
+        soloHud.classList.add("hidden");
+      }
+      resetSession();
+    }
+
+    modeSoloBtn.addEventListener("click", () => switchPlayMode("solo"));
+    modeTeamBtn.addEventListener("click", () => switchPlayMode("team"));
+
+    // Tema Değiştir (Gün Işığı Swiss Lab <-> Gece Projektör Konsolu)
+    const themeBtn = document.getElementById("theme-btn");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark-console");
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+      themeLabel.textContent = isDark ? "Gündüz" : "Gece";
+      resizeAndDrawChart(currentChartType, 1);
+    });
+
+    // Ses Aç/Kapat
+    const soundBtn = document.getElementById("sound-btn");
+    const soundIcon = document.getElementById("sound-icon");
+    soundBtn.addEventListener("click", () => {
+      soundFX.muted = !soundFX.muted;
+      soundIcon.textContent = soundFX.muted ? "🔇" : "🔊";
+    });
+
+    // Konu Özeti Modalı
+    const guideModal = document.getElementById("guide-modal");
+    document.getElementById("guide-btn").addEventListener("click", () => guideModal.classList.remove("hidden"));
+    document.getElementById("close-guide-btn").addEventListener("click", () => guideModal.classList.add("hidden"));
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal) guideModal.classList.add("hidden");
+    });
+
+    // Tur İlerleme & Oturum Sıfırlama
+    function advanceRound() {
+      if (round >= maxRounds) {
+        showEndReport();
+      } else {
+        round++;
+        startRound();
+      }
+    }
+
+    nextBtn.addEventListener("click", advanceRound);
+    document.getElementById("shuffle-btn").addEventListener("click", startRound);
+    document.getElementById("reset-all-btn").addEventListener("click", resetSession);
+
+    function showEndReport() {
+      const overlay = document.getElementById("end-overlay");
+      const endTitle = document.getElementById("end-title");
+      const endSubtitle = document.getElementById("end-subtitle");
+      const endStatsGrid = document.getElementById("end-stats-grid");
+      const endTeamSummary = document.getElementById("end-team-summary");
+
+      if (playMode === "solo") {
+        endStatsGrid.classList.remove("hidden");
+        endTeamSummary.classList.add("hidden");
+        const acc = Math.round((correctCount / maxRounds) * 100);
+        document.getElementById("final-accuracy").textContent = `%${acc}`;
+        document.getElementById("final-streak").textContent = maxStreak;
+        document.getElementById("final-ratio").textContent = `${correctCount} / ${wrongCount}`;
+        endTitle.textContent = acc >= 80 ? "Üstün Laboratuvar Performansı!" : "Laboratuvar Oturumu Tamamlandı";
+        endSubtitle.textContent = `${maxRounds} deneyde ${correctCount} doğru, ${wrongCount} yanlış yaptın.`;
+      } else {
+        endStatsGrid.classList.add("hidden");
+        endTeamSummary.classList.remove("hidden");
+        document.getElementById("final-team-a").textContent = `${teamAScore} Puan`;
+        document.getElementById("final-team-b").textContent = `${teamBScore} Puan`;
+
+        if (teamAScore > teamBScore) {
+          endTitle.textContent = "A TAKIMI KAZANDI!";
+          endSubtitle.textContent = "Tebrikler A Takımı, termodinamik yarışmasının şampiyonu oldunuz.";
+        } else if (teamBScore > teamAScore) {
+          endTitle.textContent = "B TAKIMI KAZANDI!";
+          endSubtitle.textContent = "Tebrikler B Takımı, termodinamik yarışmasının şampiyonu oldunuz.";
+        } else {
+          endTitle.textContent = "BERABERE TAMAMLANDI!";
+          endSubtitle.textContent = "Her iki takım da eşit puan topladı.";
         }
       }
 
-      cakeGroup.rotation.y = elapsedTime * 0.3 + mouseX;
-      cakeGroup.rotation.x = mouseY * 0.2;
-
-      if (!isBlown && cakeAnimatedIn) {
-        candlesData.forEach((c, idx) => {
-          c.flame.scale.x = 1 + Math.sin(elapsedTime * 12 + idx) * 0.1;
-          c.flame.scale.z = 1 + Math.cos(elapsedTime * 10 + idx) * 0.1;
-        });
-        mainFlameLight.intensity = 2.5 + Math.sin(elapsedTime * 15) * 0.5;
+      const missedSection = document.getElementById("missed-section");
+      const missedList = document.getElementById("missed-list");
+      if (missedHistory.length > 0) {
+        missedSection.classList.remove("hidden");
+        missedList.innerHTML = missedHistory.map(item => `
+          <div class="bg-[var(--bg-surface)] border border-[var(--border-grid)] rounded-lg p-2">
+            <div class="flex justify-between font-bold">
+              <span>${item.name}</span>
+              <span class="text-[var(--endo)] font-mono">${item.correctType}</span>
+            </div>
+            <div class="font-mono text-[11px] text-[var(--ink-secondary)] mt-0.5 truncate">${item.eq}</div>
+          </div>
+        `).join("");
+      } else {
+        missedSection.classList.add("hidden");
       }
 
-      smokeParticles.forEach((p, index) => {
-        p.position.x += p.userData.vx;
-        p.position.y += p.userData.vy;
-        p.position.z += p.userData.vz;
-        p.userData.life -= 0.01;
-        p.material.opacity = p.userData.life * 0.6;
-        if(p.userData.life <= 0) {
-          scene.remove(p);
-          smokeParticles.splice(index, 1);
-        }
-      });
-
-      particlesMesh.rotation.y = elapsedTime * 0.05;
-      renderer.render(scene, camera);
+      overlay.classList.remove("hidden");
     }
-    animate();
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+    function resetSession() {
+      round = 1;
+      correctCount = 0;
+      wrongCount = 0;
+      streak = 0;
+      maxStreak = 0;
+      teamAScore = 0;
+      teamBScore = 0;
+      roundResults = [];
+      missedHistory = [];
+      document.getElementById("end-overlay").classList.add("hidden");
+      startRound();
+    }
+
+    document.getElementById("restart-btn").addEventListener("click", resetSession);
+
+    // Klavye Kısayolları
+    document.addEventListener("keydown", (e) => {
+      if (!guideModal.classList.contains("hidden")) {
+        if (e.key === "Escape" || e.key.toLowerCase() === "k") guideModal.classList.add("hidden");
+        return;
+      }
+      if (!document.getElementById("end-overlay").classList.contains("hidden")) return;
+
+      if (e.key.toLowerCase() === "k") {
+        guideModal.classList.remove("hidden");
+        return;
+      }
+
+      if (["1", "2", "3", "4"].includes(e.key) && !selectedOption) {
+        const idx = parseInt(e.key, 10) - 1;
+        const buttons = document.querySelectorAll(".tactile-opt");
+        if (buttons[idx]) buttons[idx].click();
+      } else if (selectedOption && !hasAnswered) {
+        if (e.key === "ArrowLeft" || e.key.toLowerCase() === "e") {
+          checkAnswer("endo");
+        } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "x") {
+          checkAnswer("exo");
+        }
+      } else if (hasAnswered && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        advanceRound();
+      }
     });
 
-
-    // --- 4. MUM SÖNDÜRME VE MEKTUP ---
-    const blowBtn = document.getElementById('blow-btn');
-    const letterCard = document.getElementById('letter');
-
-    function blowOutCandle() {
-      if (isBlown) return;
-      isBlown = true;
-
-      candlesData.forEach(c => c.flame.visible = false);
-      mainFlameLight.intensity = 0;
-      createSmokeForCandles();
-
-      blowBtn.style.display = 'none';
-
-      // Dinamik Mesaj Yükleme
-      letterCard.innerHTML = `
-        <h2>🎂 İYİ Kİ DOĞDUN! 🎉</h2>
-        <p>${SECRET_MESSAGE}</p>
-      `;
-      letterCard.classList.add('active');
-
-      confetti({
-        particleCount: 180,
-        spread: 100,
-        origin: { y: 0.6 },
-        colors: ['#ff477e', '#ffb703', '#3a86ff', '#ffffff']
-      });
-    }
-
-    blowBtn.addEventListener('click', blowOutCandle);
+    window.addEventListener("DOMContentLoaded", startRound);
   </script>
 </body>
 </html>
